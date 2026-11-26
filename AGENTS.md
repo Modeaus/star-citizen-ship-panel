@@ -5,6 +5,11 @@ This file is for AI coding assistants (Claude Code, Codex, Cursor, Copilot, …)
 - **A. Install this repo** on another Linux machine.
 - **B. Build your own panel** from the ideas here, on a different setup.
 
+**Licence:** PolyForm Noncommercial 1.0.0 (`LICENSE.md`).
+- Code copied or adapted from this repo may be used for personal or other noncommercial purposes only.
+- It may not go into software that is sold.
+- Keep the `Required Notice:` line and the licence with any copy.
+
 Read `README.md` for the full feature list and `docs/telemetry.html` for every field the game sends.
 
 ## What it is

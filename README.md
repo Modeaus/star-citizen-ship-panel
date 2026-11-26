@@ -247,3 +247,11 @@ Wine reads the sticks as raw HID instead when both are in place:
 - SC prefix registry: `HKLM\System\CurrentControlSet\Services\winebus` REG_MULTI_SZ `EnableHidraw` = `231D:0200`, `231D:0201`
 Test what the sticks send with `tools/stick_test.py` (`--axes` to log axis movement too); jstest/evtest can't see past ~80.
 Unplug other game controllers while SC loads, or they can shift the js1/js2 numbering (or use Swap sticks).
+
+## Licence
+[PolyForm Noncommercial 1.0.0](LICENSE.md): free to use, change and share for personal, hobby, research and other
+noncommercial purposes. Commercial use, including selling it or including it in software that is sold, is not
+allowed without the author's permission. Keep the `Required Notice:` line and the licence with any copy.
+The fonts in `ui/fonts/` keep their own SIL Open Font Licence (the `OFL-*.txt` files beside them). Star Citizen
+and its manufacturer names belong to Cloud Imperium Games; this is an unofficial fan project, and no game data is
+included (the tools extract what's needed from your own install).
