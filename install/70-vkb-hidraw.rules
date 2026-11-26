@@ -1,0 +1,3 @@
+# VKB-Sim sticks (VID 231d): hidraw access for the logged-in seat user, so Wine can read
+# all 128 buttons (Linux evdev only exposes ~80).
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="231d", TAG+="uaccess"

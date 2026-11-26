@@ -1,0 +1,119 @@
+/* Anvil Aerospace (key "anvl"): Rugged military: olive green and amber, near-square corners, Oxanium, [bracketed] titles.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="anvl".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=anvl] {
+  --acc: #b7d36b;
+  --hi: #eef5d6;
+  --warn: #ffa62b;
+  --void: #050603;
+  --tint: #121608;
+  --glow: #2b3313;
+  --font-h: "Oxanium",sans-serif;
+  --font-b: "Oxanium",sans-serif;
+  --wt-b: 600;
+  --ls: .1em;
+  --font-btn: "Oxanium",sans-serif;
+  --wt-btn: 700;
+  --cut: polygon(4px 0,calc(100% - 4px) 0,100% 4px,100% calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,0 calc(100% - 4px),0 4px);
+  --cut-plate: polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px);
+  --pattern: repeating-linear-gradient(0deg,#b7d36b06 0 2px,transparent 2px 4px);
+  --bz1: #2c3025;
+  --bz2: #1b1e16;
+  --bz3: #121410;
+  --osb1: #c7cbb8;
+  --osb2: #8d9180;
+  --bzring: #3c4232;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#0f1a08,#020406 78%);
+  --mfd-font: "B612 Mono";
+}
+
+body[data-maker=anvl] .grp>h2::before {
+  content:"[";
+  width:auto;
+  height:auto;
+  background:none;
+  box-shadow:none;
+  color:var(--acc);
+}
+
+body[data-maker=anvl] .grp>h2::after {
+  content:"]";
+  flex:0;
+  height:auto;
+  background:none;
+  color:var(--acc);
+}
+
+body[data-maker=anvl] .grp>h2 {
+  justify-content:flex-start;
+}
+
+body[data-maker=anvl] .ann {
+  border-radius:2px;
+  background:linear-gradient(180deg,#2a2f22,#1a1d15);
+  box-shadow:inset 0 0 0 2px #0b0c08,inset 0 0 0 3px #3a4030,0 2px 0 #000;
+  color:#69705a;
+  text-shadow:none;
+}
+
+body[data-maker=anvl] .ann:is(.g,.a,.r,.c) {
+  background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--L) 55%,white),color-mix(in srgb,var(--L) 80%,black));
+  color:#0c0f06;
+  text-shadow:0 0 2px color-mix(in srgb,var(--L) 40%,white);
+  box-shadow:inset 0 0 0 2px #0b0c08,inset 0 0 0 3px #3a4030,inset 0 0 10px #fff5,0 0 10px color-mix(in srgb,var(--L) 50%,transparent);
+}
+
+body[data-maker=anvl] .tsw .pos,
+body[data-maker=anvl] .tsw .lamp {
+  display:none;
+}
+
+body[data-maker=anvl] .tsw .lever {
+  display:none;
+}
+
+body[data-maker=anvl] .tsw .nut {
+  width:58px;
+  height:56px;
+  border-radius:3px;
+  background:linear-gradient(180deg,#1f231a,#14170f);
+  box-shadow:inset 0 0 0 2px #000,0 0 0 3px #3a4030,0 3px 0 #000;
+}
+
+body[data-maker=anvl] .tsw .nut::before,
+body[data-maker=anvl] .tsw .nut::after {
+  position:absolute;
+  left:5px;
+  right:5px;
+  height:21px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font:700 12px/1 "Oxanium",sans-serif;
+  border-radius:1px;
+  background:#0d1009;
+}
+
+body[data-maker=anvl] .tsw .nut::before {
+  content:"ON";
+  top:5px;
+  color:#3d4a30;
+}
+
+body[data-maker=anvl] .tsw .nut::after {
+  content:"OFF";
+  bottom:5px;
+  color:#4a3f24;
+}
+
+body[data-maker=anvl] .tsw.up .nut::before {
+  color:#0a1a04;
+  background:radial-gradient(ellipse at 50% 40%,#efffc0,#86d63f 70%);
+  box-shadow:0 0 10px #8fe04a88;
+}
+
+body[data-maker=anvl] .tsw:not(.up) .nut::after {
+  color:#2a1500;
+  background:radial-gradient(ellipse at 50% 40%,#ffe6b0,#e08a1e 70%);
+}

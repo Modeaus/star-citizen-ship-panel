@@ -1,0 +1,80 @@
+/* Tumbril Land Systems (key "tmbl"): Military ground vehicles: desert sand and rust, Oxanium, camouflage backdrop.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="tmbl".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=tmbl] {
+  --acc: #d8bf94;
+  --hi: #fbf1de;
+  --warn: #e0562a;
+  --void: #070604;
+  --tint: #1a160f;
+  --glow: #3d2c1a;
+  --font-h: "Oxanium",sans-serif;
+  --font-b: "Oxanium",sans-serif;
+  --wt-b: 600;
+  --ls: .08em;
+  --font-btn: "Oxanium",sans-serif;
+  --wt-btn: 700;
+  --cut: inset(0);
+  --cut-plate: polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+  --pattern: radial-gradient(ellipse 30px 18px at 20% 30%,#d8bf9408,transparent),radial-gradient(ellipse 40px 22px at 70% 60%,#7a5a3008,transparent);
+  --bz1: #4a3b2a;
+  --bz2: #2e251a;
+  --bz3: #211a12;
+  --osb1: #d9884f;
+  --osb2: #9c5226;
+  --bzring: #5e4630;
+  --bztext: #f0d8b4;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#1c160c,#020406 78%);
+  --mfd-font: "B612 Mono";
+}
+
+body[data-maker=tmbl] .ann {
+  position:relative;
+  padding-left:20px;
+  border-radius:2px;
+  background:linear-gradient(180deg,#2a2419,#1c1811);
+  box-shadow:inset 0 0 0 1px #000,0 0 0 1px #54493a;
+  color:#8a7a5e;
+  text-shadow:none;
+}
+
+body[data-maker=tmbl] .ann::before {
+  content:"";
+  position:absolute;
+  left:6px;
+  top:50%;
+  width:14px;
+  height:14px;
+  margin-top:-7px;
+  border-radius:50%;
+  background:conic-gradient(#3a3226,#1a160f,#3a3226,#1a160f,#3a3226,#1a160f,#3a3226);
+  box-shadow:0 0 0 2px #6b5a40,0 0 0 3px #000;
+}
+
+body[data-maker=tmbl] .ann:is(.g,.a,.r,.c) {
+  color:#fbefdc;
+}
+
+body[data-maker=tmbl] .ann:is(.g,.a,.r,.c)::before {
+  background:radial-gradient(circle at 40% 35%,#fff 0 1.5px,transparent 3.5px), conic-gradient(var(--L),color-mix(in srgb,var(--L) 45%,black),var(--L),color-mix(in srgb,var(--L) 45%,black),var(--L),color-mix(in srgb,var(--L) 45%,black),var(--L));
+  box-shadow:0 0 0 2px #8a7656,0 0 0 3px #000,0 0 10px var(--L);
+}
+
+body[data-maker=tmbl] .tsw .lever {
+  width:16px;
+  height:30px;
+  margin-left:-8px;
+  border-radius:8px 8px 5px 5px;
+  background:radial-gradient(ellipse at 35% 28%,#9a968a,#56534a 45%,#2a2925 85%);
+  box-shadow:0 2px 3px #000,inset 0 -3px 0 #0006;
+}
+
+body[data-maker=tmbl] .tsw .nut {
+  background:radial-gradient(circle,#2a241a 0 9px,#6b5a40 9.5px 11px,#3a3226 11.5px 16px,#16130e 16.5px 19px,#54493a 19.5px 22px);
+}
+
+body[data-maker=tmbl] .tsw.up .lamp {
+  background:#ff7d2e;
+  box-shadow:0 0 6px #ff7d2e;
+}

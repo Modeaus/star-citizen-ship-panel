@@ -1,0 +1,63 @@
+/* Roberts Space Industries (key "rsi"): The default look: SC 4.x MFD glass, ice-blue linework, chamfered corners.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="rsi".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=rsi] {
+  /* the defaults in ui/themes/maker.html */
+}
+
+body[data-maker=rsi] .ann {
+  border-radius:0;
+  clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+  background:linear-gradient(180deg,#0f2235,#081521);
+  box-shadow:inset 0 0 0 1px #79d4ff40;
+  color:#4f7f9a;
+  text-shadow:none;
+}
+
+body[data-maker=rsi] .ann:is(.g,.a,.r,.c) {
+  background:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 3px),linear-gradient(180deg,color-mix(in srgb,var(--L) 45%,#081521),color-mix(in srgb,var(--L) 18%,#081521));
+  box-shadow:inset 0 0 0 1px var(--L),inset 0 0 14px color-mix(in srgb,var(--L) 55%,transparent);
+  color:#fff;
+  text-shadow:0 0 6px var(--L);
+}
+
+body[data-maker=rsi] .tsw .pos,
+body[data-maker=rsi] .tsw .lamp {
+  display:none;
+}
+
+body[data-maker=rsi] .tsw .nut {
+  width:64px;
+  height:28px;
+  margin:8px 0;
+  border-radius:0;
+  background:#081521;
+  box-shadow:inset 0 0 0 1px #79d4ff55;
+  clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px));
+}
+
+body[data-maker=rsi] .tsw .lever {
+  left:4px;
+  top:4px;
+  bottom:4px;
+  width:26px;
+  height:auto;
+  margin:0;
+  border-radius:0;
+  transform:none;
+  background:#2f6f90;
+  box-shadow:none;
+  transition:left .15s;
+}
+
+body[data-maker=rsi] .tsw.up .nut {
+  background:linear-gradient(90deg,#79d4ff55,#79d4ff22);
+  box-shadow:inset 0 0 0 1px var(--acc);
+}
+
+body[data-maker=rsi] .tsw.up .lever {
+  left:34px;
+  background:var(--acc);
+  box-shadow:0 0 8px var(--acc);
+}

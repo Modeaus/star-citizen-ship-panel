@@ -1,0 +1,81 @@
+/* Consolidated Outland (key "cnou"): Consumer pop: red-orange and white, Audiowide, rounded.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="cnou".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=cnou] {
+  --acc: #ff6a4a;
+  --hi: #fff1ec;
+  --warn: #ffc24a;
+  --void: #0a0505;
+  --tint: #1c0f0d;
+  --glow: #4a1710;
+  --font-h: "Audiowide",sans-serif;
+  --font-b: "Saira",sans-serif;
+  --wt-b: 600;
+  --ls: .08em;
+  --font-btn: "Audiowide",sans-serif;
+  --wt-btn: 400;
+  --ls-btn: .04em;
+  --cut: inset(0 round 14px 4px);
+  --cut-plate: inset(0 round 20px 6px);
+  --bz1: #f1ece9;
+  --bz2: #d6ccc7;
+  --bz3: #bfb2ac;
+  --osb1: #ff8a6e;
+  --osb2: #d9472b;
+  --bzwell: #7a6660;
+  --bzring: #fff;
+  --bztext: #7a2a1c;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#1e0c09,#020406 78%);
+  --mfd-font: "B612 Mono";
+}
+
+body[data-maker=cnou] .grp>h2::before {
+  width:18px;
+  height:6px;
+  border-radius:3px;
+  background:linear-gradient(90deg,var(--acc),var(--warn));
+}
+
+body[data-maker=cnou] .ann {
+  border-radius:14px;
+  background:radial-gradient(ellipse 70% 50% at 50% 18%,#ffffff22,transparent 60%),linear-gradient(180deg,#2a1714,#1a0e0c);
+  box-shadow:inset 0 -3px 6px #0008,0 2px 3px #000;
+  color:#7a5a55;
+  text-shadow:none;
+}
+
+body[data-maker=cnou] .ann:is(.g,.a,.r,.c) {
+  background:radial-gradient(ellipse 70% 42% at 50% 16%,#ffffffcc,transparent 60%),radial-gradient(circle at 50% 70%,color-mix(in srgb,var(--L) 75%,white),var(--L) 50%,color-mix(in srgb,var(--L) 60%,black));
+  color:#2a0a05;
+  text-shadow:0 1px 0 #ffffff80;
+  box-shadow:inset 0 -3px 6px #0005,0 0 12px color-mix(in srgb,var(--L) 55%,transparent);
+}
+
+body[data-maker=cnou] .tsw .pos,
+body[data-maker=cnou] .tsw .lamp {
+  display:none;
+}
+
+body[data-maker=cnou] .tsw .nut {
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  background:#2a1714;
+  box-shadow:0 0 0 4px #f1ece9,0 0 0 5px #7a6660,0 3px 4px #000;
+}
+
+body[data-maker=cnou] .tsw .lever {
+  inset:6px;
+  width:auto;
+  height:auto;
+  margin:0;
+  border-radius:50%;
+  transform:none;
+  background:radial-gradient(ellipse 60% 35% at 50% 22%,#ffffff70,transparent 60%),radial-gradient(circle at 50% 65%,#6a3a32,#3a1a14);
+}
+
+body[data-maker=cnou] .tsw.up .lever {
+  background:radial-gradient(ellipse 60% 35% at 50% 22%,#ffffffd0,transparent 60%),radial-gradient(circle at 50% 65%,#ffb09a,#ff6a4a 55%,#b8301a);
+  box-shadow:0 0 14px #ff6a4a99;
+}

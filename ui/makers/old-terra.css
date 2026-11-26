@@ -1,0 +1,148 @@
+/* Old Terra (key "oldt"): The original green military theme (ui/themes/military.html) as a style: grey bolted plates, Korry buttons, NVG MFD.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="oldt".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=oldt] {
+  --acc: #62ff7d;
+  --hi: #e9e6dc;
+  --warn: #ffb21e;
+  --red: #ff3b2f;
+  --void: #101112;
+  --tint: #2b2f31;
+  --glow: #191b1c;
+  --font-h: "B612",sans-serif;
+  --font-b: "B612",sans-serif;
+  --wt-b: 700;
+  --ls: .08em;
+  --sz: 12px;
+  --font-btn: "B612",sans-serif;
+  --wt-btn: 700;
+  --ls-btn: .06em;
+  --cut: inset(0);
+  --cut-plate: inset(0);
+  --plate-accent: transparent;
+  --pattern: repeating-linear-gradient(90deg,#ffffff03 0 1px,transparent 1px 3px);
+  --mfd-glass: radial-gradient(ellipse at 50% 45%,#06200d,#020c05 75%);
+  --mfd-ink: #62ff7d;
+  --mfd-font: "B612 Mono";
+}
+
+body[data-maker=oldt] .plate {
+  clip-path:none;
+  border-radius:4px;
+  padding:16px 12px 12px;
+  background:radial-gradient(circle at 8px 8px,#6a6f72 0 2px,#1a1c1d 2.5px 3.5px,transparent 4px),radial-gradient(circle at calc(100% - 8px) 8px,#6a6f72 0 2px,#1a1c1d 2.5px 3.5px,transparent 4px),radial-gradient(circle at 8px calc(100% - 8px),#6a6f72 0 2px,#1a1c1d 2.5px 3.5px,transparent 4px),radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),#6a6f72 0 2px,#1a1c1d 2.5px 3.5px,transparent 4px), linear-gradient(180deg,#3a3f42,#2b2f31 18%,#2b2f31 82%,#1c1f20);
+  box-shadow:inset 1px 1px 0 #ffffff1a,inset -1px -1px 0 #00000080,0 2px 4px #000c;
+}
+
+body[data-maker=oldt] .plate::before,
+body[data-maker=oldt] .plate::after {
+  display:none;
+}
+
+body[data-maker=oldt] .grp {
+  border:1px solid #c9c6bc66;
+  border-radius:2px;
+  padding:12px 7px 7px;
+  margin-top:4px;
+}
+
+body[data-maker=oldt] .grp>h2 {
+  position:absolute;
+  top:-7px;
+  left:50%;
+  transform:translateX(-50%);
+  margin:0;
+  padding:0 7px;
+  background:#2b2f31;
+  color:#c9c6bc;
+  font:700 11px/1 "B612",sans-serif;
+  letter-spacing:.22em;
+  white-space:nowrap;
+}
+
+body[data-maker=oldt] .grp>h2::before,
+body[data-maker=oldt] .grp>h2::after {
+  display:none;
+}
+
+body[data-maker=oldt] button {
+  clip-path:none;
+  border-radius:3px;
+  justify-content:space-between;
+  padding:5px 3px 0;
+  color:#c8c9c4;
+  background:linear-gradient(180deg,#1b1e20,#0e1011);
+  border:1px solid #050606;
+  box-shadow:0 0 0 2px #3b4043,0 0 0 3px #111,inset 0 1px 0 #ffffff14,inset 0 -6px 10px #0007;
+}
+
+body[data-maker=oldt] button::before {
+  display:none;
+}
+
+body[data-maker=oldt] button .k {
+  align-self:stretch;
+  margin:0 2px 2px;
+  padding:2px 0 1px;
+  border-radius:1px;
+  font:400 9px/1 "B612 Mono",monospace;
+  color:#6f8a73;
+  background:#070908;
+  border-top:1px solid #000;
+  box-shadow:inset 0 1px 2px #000;
+}
+
+body[data-maker=oldt] button.sel {
+  color:#62ff7d;
+  text-shadow:0 0 6px #62ff7d88;
+}
+
+body[data-maker=oldt] button.sel .k {
+  color:#062b0e;
+  background:#62ff7d;
+  box-shadow:0 0 8px #62ff7d88;
+}
+
+body[data-maker=oldt] button.flash {
+  color:#eaffef;
+  text-shadow:0 0 8px #62ff7d,0 0 2px #fff;
+  background:linear-gradient(180deg,#183a22,#0c1d11);
+  filter:none;
+}
+
+body[data-maker=oldt] button.flash .k {
+  color:#062b0e;
+  background:#62ff7d;
+}
+
+body[data-maker=oldt] button.amber {
+  color:#e8d3a6;
+}
+
+body[data-maker=oldt] button.amber.sel,
+body[data-maker=oldt] button.amber.flash {
+  color:#fff3d6;
+  text-shadow:0 0 8px #ffb21e;
+  background:linear-gradient(180deg,#3d2c0b,#1d1505);
+}
+
+body[data-maker=oldt] button.amber.sel .k,
+body[data-maker=oldt] button.amber.flash .k {
+  background:#ffb21e;
+  color:#2b1c00;
+  box-shadow:0 0 8px #ffb21e88;
+}
+
+body[data-maker=oldt] button.hold {
+  color:#ffd9d6;
+  border:3px solid transparent;
+  box-shadow:0 0 0 1px #111;
+  background:linear-gradient(180deg,#3a0d0b,#1c0605) padding-box,repeating-linear-gradient(45deg,#f2c200 0 6px,#111 6px 12px) border-box;
+}
+
+body[data-maker=oldt] footer #log {
+  color:#62ff7d;
+  text-shadow:0 0 6px #62ff7d88;
+  font-family:"B612 Mono",monospace;
+}

@@ -1,0 +1,86 @@
+/* Mirai (key "mrai"): Sleek modern: cyan and white with pink cautions, Michroma, slanted buttons.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="mrai".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=mrai] {
+  --acc: #5ee6ff;
+  --hi: #ffffff;
+  --warn: #ff5ec8;
+  --void: #03060a;
+  --tint: #0a1520;
+  --glow: #0d3550;
+  --font-h: "Michroma",sans-serif;
+  --font-b: "Exo 2",sans-serif;
+  --wt-b: 700;
+  --ls: .1em;
+  --font-btn: "Exo 2",sans-serif;
+  --wt-btn: 800;
+  --cut: polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);
+  --cut-plate: inset(0 round 16px 2px);
+  --bz1: #1e252c;
+  --bz2: #12171c;
+  --bz3: #0c1014;
+  --osb1: #e6f6fb;
+  --osb2: #a3c3cc;
+  --bzring: #2b3742;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#0a1a26,#020406 78%);
+  --mfd-font: "Exo 2";
+}
+
+body[data-maker=mrai] .grp>h2 {
+  font-size:10px;
+  letter-spacing:.3em;
+}
+
+body[data-maker=mrai] .ann {
+  border-radius:4px;
+  background:transparent;
+  box-shadow:inset 0 0 0 1px #5ee6ff26;
+  color:#3e6670;
+  text-shadow:none;
+}
+
+body[data-maker=mrai] .ann:is(.g,.a,.r,.c) {
+  background:color-mix(in srgb,var(--L) 8%,transparent);
+  box-shadow:inset 0 0 0 2px var(--L),0 0 10px var(--L),inset 0 0 10px color-mix(in srgb,var(--L) 50%,transparent);
+  color:#fff;
+  text-shadow:0 0 6px var(--L);
+}
+
+body[data-maker=mrai] .tsw .pos,
+body[data-maker=mrai] .tsw .lamp {
+  display:none;
+}
+
+body[data-maker=mrai] .tsw .nut {
+  width:64px;
+  height:22px;
+  margin:10px 0;
+  border-radius:11px;
+  background:transparent;
+  box-shadow:inset 0 0 0 1px #5ee6ff44;
+}
+
+body[data-maker=mrai] .tsw .lever {
+  left:3px;
+  top:3px;
+  bottom:3px;
+  width:16px;
+  height:auto;
+  margin:0;
+  border-radius:50%;
+  transform:none;
+  background:transparent;
+  box-shadow:inset 0 0 0 2px #3e6670;
+  transition:left .15s;
+}
+
+body[data-maker=mrai] .tsw.up .nut {
+  box-shadow:inset 0 0 0 2px var(--acc),0 0 10px var(--acc);
+}
+
+body[data-maker=mrai] .tsw.up .lever {
+  left:45px;
+  background:var(--acc);
+  box-shadow:inset 0 0 0 2px #fff,0 0 10px var(--acc);
+}

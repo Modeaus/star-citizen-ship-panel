@@ -1,0 +1,78 @@
+/* Vanduul (key "vncl"): Alien: red on black, Teko, slanted and jagged shapes.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="vncl".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=vncl] {
+  --acc: #ff3434;
+  --hi: #ffd9d9;
+  --warn: #ff9a2e;
+  --void: #070202;
+  --tint: #180606;
+  --glow: #4a0808;
+  --font-h: "Teko",sans-serif;
+  --font-b: "Teko",sans-serif;
+  --wt-b: 500;
+  --ls: .1em;
+  --sz: 16px;
+  --font-btn: "Teko",sans-serif;
+  --wt-btn: 600;
+  --cut: polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+  --cut-plate: polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% calc(100% - 22px),calc(100% - 22px) 100%,22px 100%,0 calc(100% - 22px),0 22px);
+  --plate-accent: transparent;
+  --bz1: #2a1a1a;
+  --bz2: #180e0e;
+  --bz3: #100909;
+  --osb1: #9a8a8a;
+  --osb2: #5e5050;
+  --bzring: #3e2424;
+  --bztext: #ff7a7a;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#1e0606,#020406 78%);
+  --mfd-font: "Share Tech Mono";
+}
+
+/* bigger lettering on the panel's buttons (not the small footer ones) */
+body[data-maker=vncl] button:not(footer button) {
+  font-size:16px;
+}
+
+body[data-maker=vncl] .grp>h2 {
+  font-size:16px;
+}
+
+body[data-maker=vncl] .ann {
+  clip-path:polygon(0 22%,12% 0,100% 0,100% 78%,88% 100%,0 100%);
+  border-radius:0;
+  background:linear-gradient(160deg,#241010,#140404);
+  box-shadow:none;
+  color:#7a3a3a;
+  text-shadow:none;
+}
+
+body[data-maker=vncl] .ann:is(.g,.a,.r,.c) {
+  background:linear-gradient(160deg,color-mix(in srgb,var(--L) 80%,white),var(--L) 35%,color-mix(in srgb,var(--L) 40%,black));
+  color:#120000;
+  text-shadow:none;
+}
+
+body[data-maker=vncl] .tsw .lamp {
+  display:none;
+}
+
+body[data-maker=vncl] .tsw .nut {
+  background:radial-gradient(circle,#3a0a0a 0 8px,#160404 8.5px 20px,#2a0808 20.5px 22px);
+}
+
+body[data-maker=vncl] .tsw .lever {
+  width:14px;
+  height:32px;
+  margin-left:-7px;
+  border-radius:0;
+  clip-path:polygon(50% 0,100% 70%,60% 100%,40% 100%,0 70%);
+  background:linear-gradient(180deg,#6a2424,#2a0808);
+  box-shadow:none;
+}
+
+body[data-maker=vncl] .tsw.up .lever {
+  background:linear-gradient(180deg,#ffb0a0,#ff3434 50%,#6a0808);
+  filter:drop-shadow(0 0 6px #ff3434);
+}

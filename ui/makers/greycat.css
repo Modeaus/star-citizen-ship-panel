@@ -1,0 +1,87 @@
+/* Greycat Industrial (key "grin"): Industrial: yellow on grey, Quantico and Share Tech Mono, grid backdrop.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="grin".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=grin] {
+  --acc: #f2c94c;
+  --hi: #fbf3d6;
+  --warn: #ff8a3a;
+  --void: #060605;
+  --tint: #16150f;
+  --glow: #3a3112;
+  --font-h: "Quantico",sans-serif;
+  --font-b: "Share Tech Mono",monospace;
+  --wt-b: 400;
+  --ls: .06em;
+  --font-btn: "Quantico",sans-serif;
+  --wt-btn: 400;
+  --cut: polygon(3px 0,calc(100% - 3px) 0,100% 3px,100% calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,0 calc(100% - 3px),0 3px);
+  --cut-plate: inset(0);
+  --pattern: linear-gradient(90deg,#ffffff05 1px,transparent 1px) 0 0/24px 24px,linear-gradient(#ffffff05 1px,transparent 1px) 0 0/24px 24px;
+  --bz1: #34342f;
+  --bz2: #22221e;
+  --bz3: #181815;
+  --osb1: #d9d5c6;
+  --osb2: #9c9886;
+  --bzring: #4a473c;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#18160a,#020406 78%);
+  --mfd-font: "Share Tech Mono";
+}
+
+body[data-maker=grin] .ann {
+  border-radius:2px;
+  color:#b8b39a;
+  font-family:"Share Tech Mono",monospace;
+  font-size:12px;
+  text-shadow:none;
+  background:linear-gradient(transparent 0 20%,#0c0c0a 20% 80%,transparent 80%), radial-gradient(circle,#34332a 0 1.2px,transparent 1.6px) 0 0/5px 5px,#121210;
+  box-shadow:inset 0 0 0 2px #000,0 0 0 1px #4a473c;
+}
+
+body[data-maker=grin] .ann:is(.g,.a,.r,.c) {
+  color:#000;
+  font-weight:700;
+  background:linear-gradient(transparent 0 20%,var(--L) 20% 80%,transparent 80%), radial-gradient(circle,color-mix(in srgb,var(--L) 85%,white) 0 1.2px,transparent 1.7px) 0 0/5px 5px,color-mix(in srgb,var(--L) 30%,#0a0a08);
+  box-shadow:inset 0 0 0 2px #000,0 0 10px color-mix(in srgb,var(--L) 45%,transparent);
+}
+
+body[data-maker=grin] .tsw .lamp {
+  display:none;
+}
+
+body[data-maker=grin] .tsw .nut {
+  width:36px;
+  height:58px;
+  border-radius:2px;
+  background:linear-gradient(180deg,#2a2a24,#1a1a16);
+  box-shadow:inset 0 0 0 2px #000,0 0 0 1px #4a473c;
+}
+
+body[data-maker=grin] .tsw .nut::before {
+  content:"";
+  position:absolute;
+  left:13px;
+  right:13px;
+  top:7px;
+  bottom:7px;
+  background:#050504;
+  border-radius:1px;
+}
+
+body[data-maker=grin] .tsw .lever {
+  left:5px;
+  right:5px;
+  width:auto;
+  height:20px;
+  margin:0;
+  bottom:7px;
+  border-radius:2px;
+  transform:none;
+  background:linear-gradient(180deg,#e8e4d4,#a6a28e);
+  box-shadow:0 2px 0 #000;
+}
+
+body[data-maker=grin] .tsw.up .lever {
+  bottom:31px;
+  background:linear-gradient(180deg,#ffe07a,#c9a21c);
+}

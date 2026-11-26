@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>SC telemetry: what the game reports</title>
+<style>
+:root{--bg:#0d1117;--card:#151b23;--line:#2a313c;--fg:#d6dde6;--dim:#8b96a5;--ok:#56d364;--use:#58a6ff;--warn:#e3b341}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+main{max-width:1200px;margin:0 auto;padding:24px}
+h1{font-size:22px;margin:0 0 4px}p.sub{color:var(--dim);margin:0 0 16px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--dim);font-size:13px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+h2{font-size:15px;margin:0 0 2px;display:flex;justify-content:space-between;gap:8px}
+h2 small{color:var(--dim);font-weight:normal;font-size:12px}
+.where{color:var(--dim);font-size:12px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse}td{padding:3px 4px;border-top:1px solid var(--line);vertical-align:top}
+table{table-layout:fixed}td.f{font-family:ui-monospace,monospace;font-size:12.5px;width:58%;overflow-wrap:anywhere}td.n{color:var(--dim);font-size:12.5px}
+.tag{display:inline-block;font-size:10.5px;padding:0 5px;border-radius:3px;margin-left:4px;vertical-align:1px}
+.use{background:#1f3a5f;color:var(--use)}.seen{background:#1d3b25;color:var(--ok)}.derived{background:#3d3214;color:var(--warn)}
+.missing{margin-top:16px}.missing ul{margin:6px 0 0;padding-left:20px;columns:2}.missing li{color:var(--dim)}
+input{background:var(--card);border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:6px 10px;width:260px}
+</style></head><body><main>
+<h1>Star Citizen telemetry: everything the game reports</h1>
+<p class="sub">Local read-only stream, gRPC 127.0.0.1:2942, about 16 frames/s (4.10 LIVE). The fields come from the schema in StarCitizen.exe (<code>telemetry.desc</code>). On/off values are left out of a frame when they are off or zero.</p>
+<div class="legend">
+ <span><span class="tag use">PANEL</span> shown on the ship panel (MFD page, annunciator, switch or lit button)</span>
+ <span><span class="tag seen">SEEN</span> watched changing in game</span>
+ <span><span class="tag derived">DERIVED</span> the panel works something out from it</span>
+ <input id="q" placeholder="Filter fields…">
+</div>
+<div class="grid" id="grid"></div>
+<section class="missing"><h2>Not in the stream (as of 4.10)</h2>
+<div class="where">The game doesn't report these. The panel can only send the key.</div>
+<ul>
+<li>Master mode: no field (worked out from the QDRV annunciator)</li><li>Quantum travel: nothing changes during a jump (speed stays ~0, QDRV nominal)</li><li>Quantum fuel: in the schema, never sent (4.10)</li><li>Power triangle (WEP/ENG/SHD split)</li><li>Operator modes: salvage, mining, scanning, missiles (not checked yet; preset index is a candidate)</li>
+<li>Shield face levels and shield HP</li><li>Hull/component damage, per-component power pips</li>
+<li>Running lights and cabin lights (only one "lights" flag)</li><li>Port locks, docking mode, docking collar</li>
+<li>Quantum spool, target and travel state</li><li>Cargo, inventory and SCU</li>
+<li>Radar contacts, targets and the scanning MFD</li><li>Comms, hails and the party</li>
+<li>Location: position, zone, nearest station</li><li>Fuel <em>max</em> (fuel arrives as one number)</li>
+</ul></section>
+<p class="sub" style="margin-top:14px">Write access (TriggerGameAction) arrives in 5.0. See README "Ship state from the game". Refresh after a patch: <code>python3 tools/telemetry_schema.py</code>, then compare with this page.</p>
+</main>
+<script>
+const G = [
+ ["Flight HUD instruments","Pilot HUD / speed &amp; altitude ladders","vehicle.state.flight.instruments",[
+  ["speed","m/s","use"],["heading","degrees","use"],["altitude","above sea level","use"],["radar_altitude","above the ground","use"],
+  ["vertical_speed_indicator","climb/sink rate","use"],["atmospheric_density","","use"],["g_meter.current / .max","G load gauge","use"],
+  ["hydrogen_fuel","fraction","use"],["quantum_fuel","in the schema, but 4.10 never sends it"],
+  ["boost.engaged","afterburner on","use"],["boost.output","","use"],["boost.reserves","boost capacitor","use"],["boost.critical","reserves depleted","use"]]],
+ ["Landing &amp; deploy","Landing gear / VTOL / transform","vehicle.state.flight.state",[
+  ["gear","RETRACTED · DEPLOYING · DEPLOYED · RETRACTING","use seen"],["vtol","same four states","use"],
+  ["transformation","same four states (Nox, Ursa-style transforms)","use"],["is_landed","touching down","use"]]],
+ ["Flight configuration (IFCS)","Flight settings MFD / options. Each has .enabled (switched on) and .active (acting now)","vehicle.state.flight.settings",[
+  ["ifcs_coupled","off = decoupled","use seen"],["ifcs_cruise_mode","","use"],["ifcs_esp","","use"],
+  ["ifcs_g_safe","","use"],["ifcs_speed_limiter","","use"],["ifcs_proximity_assist","","use"],["ifcs_proximity_assist_landing","","use"],
+  ["ifcs_gravity_compensation","","use"],["ifcs_wind_compensation","","use"],["ifcs_stability","","use"],["ifcs_core",""],
+  ["ifcs_command_behaviour","","use"],["ifcs_g_safe_disabled_by_boost","plain on/off"],["ifcs_spacebreak_enables_boost","plain on/off"],
+  ["flight_light_amplification","light amp (night vision)","use"]]],
+ ["HUD display settings","Visor / HUD options","vehicle.state.flight.settings",[
+  ["advanced_hud_enabled_scm","","use"],["advanced_hud_enabled_nav","","use"],["advanced_hud_labels","","use"],["course_prediction","","use"]]],
+ ["Power","Power MFD / engineering screen","vehicle.state.power",[
+  ["powerplants","ship power (Flight Ready = this + engines)","use seen"],["engines","","use seen"],["shield_generators","","use"],
+  ["shield_emitters","","use"],["weapons","","use"],["coolers","","use"],["life_support","","use"],["gravity_generators","","use"],["sensors","","use"]]],
+ ["Annunciator panel","Caution/warning lights. Each one: OFF · NOMINAL · MINOR on/flashing · MAJOR on/flashing","vehicle.state.annunciators",[
+  ["qdrv","quantum drive: OFF in SCM, NOMINAL in NAV, so it gives the master mode","use seen derived"],["shld","shields (flips with master mode)","use seen"],
+  ["pwr","power","use"],["wpn","weapons","use"],["thr","thrusters","use"],["cool","coolers","use"],["radr","radar","use"],["prox","proximity warning","use"],
+  ["hit","taking hits","use"],["misl","missile lock / incoming","use"]]],
+ ["Ship status","Vehicle status MFD / ship identity","vehicle.state",[
+  ["name / class_name / manufacturer","e.g. Vulture, Liberator","use seen"],["type","SPACESHIP · GROUND · GRAVLEV · BOAT"],
+  ["lights_enabled","headlights","use"],["doors.open_state","OPENED · CLOSED (whole ship, not each door)","use"],
+  ["doors.lock_state","LOCKED · UNLOCKED","use"]]],
+ ["Weapons","Weapons MFD","weapons",[
+  ["preset_index / preset_name","weapon group. Changed once during a mode switch: salvage candidate","use seen"],
+  ["weapons[].name","one entry per gun"],["weapons[].is_powered",""],["weapons[].ready_to_fire",""],["weapons[].contained_in_preset",""],
+  ["settings.gimbals_locked","","use"],["settings.staggered_fire","","use"],["settings.fallback_convergence_distance","","use"],
+  ["settings.precision_lines","","use"],["settings.magnified_ui","","use"],["settings.use_lag_pips / single / fading","","use"]]],
+ ["Countermeasures","Weapons MFD / CM ammo","weapons.countermeasures[]",[
+  ["type","DECOY (flares) · NOISE (chaff)","use"],["amount","rounds left","use"]]],
+ ["You (body)","Visor body info / mobiGlas medical","actor.vitals",[
+  ["health","gauge","use"],["oxygen","gauge","use"],["hunger","gauge","use"],["thirst","gauge","use"],["body_temperature","gauge","use"],
+  ["heart_rate","","use"],["gravity","G felt","use"],["pressure","","use"],["intoxication_level","","use"]]],
+ ["You (state)","Seat, role, wallet","actor.state",[
+  ["locomotion","ON_FOOT · EVA · SEATED","use seen"],["seat_name","which seat/vehicle (ground vehicles: the only clue)","use seen"],
+  ["crew_role","PILOT · GUNNER · CREW","use"],["uec_balance","aUEC in your wallet","use"]]],
+ ["Surroundings","Visor environment readout","actor.environment",[
+  ["external_temperature","","use"],["ambient_radiation_rate","","use"],["breathable_atmosphere","yes / no","use"]]],
+ ["Events","One-off messages (not states)","events.events[].type",[
+  ["ACTOR_SPAWN / RESPAWN",""],["ACTOR_ENTER_SEAT / LEAVE_SEAT",""],["ACTOR_DOWNED / ACTOR_DEAD",""]]],
+ ["Turret","Remote/manned turret seat","turret",[["light_amplification","turret night vision"]]],
+ ["Force feedback","For FFB sticks, not a screen","force_feedback",[
+  ["angular.x/y/z resistance, damping",""],["linear.x/y/z resistance, damping",""],["gunfire","recoil pulse"],["stick_shaker","stall/limit warning"]]],
+];
+const T = {use:"PANEL",seen:"SEEN",derived:"DERIVED"};
+const grid = document.getElementById("grid");
+grid.innerHTML = G.map(([t,w,p,rows]) => `<section><h2>${t}<small>${rows.length}</small></h2>
+ <div class="where">${w}<br><code>${p}</code></div><table>${rows.map(([f,n,tags=""]) =>
+ `<tr><td class="f">${f}${tags.split(" ").filter(Boolean).map(x=>`<span class="tag ${x}">${T[x]}</span>`).join("")}</td><td class="n">${n}</td></tr>`).join("")}</table></section>`).join("");
+document.getElementById("q").oninput = e => { const q = e.target.value.toLowerCase();
+ grid.querySelectorAll("section").forEach(s => { let any = false;
+  s.querySelectorAll("tr").forEach(r => { const m = !q || (s.textContent.split("\n")[0] + r.textContent).toLowerCase().includes(q); r.style.display = m ? "" : "none"; any ||= m; });
+  s.style.display = any ? "" : "none"; }); };
+</script></body></html>

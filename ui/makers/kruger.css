@@ -1,0 +1,82 @@
+/* Kruger Intergalactic (key "krig"): Racing: white and red, Quantico, chamfers, white bezel.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="krig".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=krig] {
+  --acc: #ff4a4a;
+  --hi: #ffffff;
+  --warn: #ffc24a;
+  --void: #070505;
+  --tint: #191010;
+  --glow: #4a1212;
+  --font-h: "Quantico",sans-serif;
+  --font-b: "Quantico",sans-serif;
+  --wt-b: 400;
+  --ls: .1em;
+  --font-btn: "Quantico",sans-serif;
+  --wt-btn: 400;
+  --cut: polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  --cut-plate: polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
+  --bz1: #ecebeb;
+  --bz2: #cfcccc;
+  --bz3: #b8b4b4;
+  --osb1: #ffffff;
+  --osb2: #d6d3d3;
+  --bzwell: #6e6868;
+  --bzring: #fafafa;
+  --bztext: #a01818;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#1a0b0b,#020406 78%);
+  --mfd-font: "B612 Mono";
+}
+
+body[data-maker=krig] .grp>h2::before {
+  width:4px;
+  box-shadow:6px 0 0 var(--hi),0 0 6px var(--acc);
+}
+
+body[data-maker=krig] .ann {
+  transform:skewX(-12deg);
+  border-radius:0;
+  background:#1a1111;
+  box-shadow:inset 0 0 0 1px #ffffff14;
+  color:#7a6060;
+  text-shadow:none;
+  font-style:italic;
+}
+
+body[data-maker=krig] .ann:is(.g,.a,.r,.c) {
+  background:linear-gradient(90deg,#fff 0 5px,var(--L) 5px);
+  color:#120404;
+  box-shadow:0 0 10px color-mix(in srgb,var(--L) 50%,transparent);
+}
+
+body[data-maker=krig] .tsw .lamp {
+  display:none;
+}
+
+body[data-maker=krig] .tsw .nut {
+  overflow:visible;
+}
+
+body[data-maker=krig] .tsw .nut::after {
+  content:"";
+  position:absolute;
+  left:-9px;
+  right:-9px;
+  top:-17px;
+  height:62px;
+  border-radius:4px;
+  background:linear-gradient(180deg,#ff6a6a,#c21f1f 60%,#8a1010);
+  box-shadow:inset 0 2px 0 #ffffff55,0 3px 5px #000a;
+  transform-origin:50% 0;
+  transition:transform .2s;
+}
+
+body[data-maker=krig] .tsw.up .nut::after {
+  transform:scaleY(-.22);
+}
+
+body[data-maker=krig] .tsw.up .pos:first-child {
+  color:#ff4a4a;
+  text-shadow:0 0 6px #ff4a4a;
+}

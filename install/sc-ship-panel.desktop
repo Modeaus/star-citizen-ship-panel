@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=SC Ship Panel
+Comment=Star Citizen touch-screen ship manager
+Exec=sc-panel
+Icon=preferences-desktop-gaming
+Categories=Game;
+NoDisplay=false

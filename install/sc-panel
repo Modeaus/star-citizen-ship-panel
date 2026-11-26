@@ -1,0 +1,6 @@
+#!/bin/sh
+# Start the SC ship panel on the touch screen (or show/toggle it if it's already running).
+#   sc-panel            start / show
+#   sc-panel --toggle   show/hide (handy on a macro key)
+# SC_PANEL_DIR = where this repo lives (default ~/Projects/sc-ship-panel).
+exec python3 "${SC_PANEL_DIR:-$HOME/Projects/sc-ship-panel}/sc_panel.py" "$@"

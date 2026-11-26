@@ -1,0 +1,102 @@
+/* Origin Jumpworks (key "orig"): Luxury: cream and soft gold, rounded, Jura, white MFD bezel.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="orig".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=orig] {
+  --acc: #efe3c6;
+  --hi: #ffffff;
+  --warn: #d9b26a;
+  --void: #07080a;
+  --tint: #15171b;
+  --glow: #3a3428;
+  --font-h: "Jura",sans-serif;
+  --font-b: "Jura",sans-serif;
+  --wt-b: 600;
+  --ls: .18em;
+  --font-btn: "Jura",sans-serif;
+  --wt-btn: 700;
+  --ls-btn: .12em;
+  --cut: inset(0 round 22px);
+  --cut-plate: inset(0 round 16px);
+  --plate-accent: transparent;
+  --pattern: linear-gradient(transparent,transparent);
+  --bz1: #e9e6df;
+  --bz2: #c9c5bc;
+  --bz3: #b3aea4;
+  --osb1: #fbfaf7;
+  --osb2: #d8d4cb;
+  --bzwell: #8b867c;
+  --bzring: #f4f1ea;
+  --bztext: #4a463e;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#16161a,#060607 78%);
+  --mfd-ink: #f3e7c9;
+  --mfd-font: "Jura";
+}
+
+body[data-maker=orig] .grp>h2::before {
+  width:6px;
+  height:6px;
+  border-radius:50%;
+}
+
+body[data-maker=orig] .grp>h2::after {
+  background:linear-gradient(90deg,var(--warn),transparent);
+}
+
+/* lit buttons go cream; amber ones (Flight Ready) stay gold */
+body[data-maker=orig] button.sel:not(.amber) {
+  --bf:linear-gradient(180deg,#fffaf0,#e6d3a8);
+}
+
+body[data-maker=orig] .ann {
+  border-radius:999px;
+  background:linear-gradient(180deg,#1a1b1f,#111215);
+  box-shadow:inset 0 0 0 1px #d9b26a55,0 0 0 1px #000;
+  color:#6d675a;
+  font-weight:400;
+  letter-spacing:.14em;
+  text-shadow:none;
+}
+
+body[data-maker=orig] .ann:is(.g,.a,.r,.c) {
+  background:radial-gradient(ellipse 80% 130% at 50% 50%,color-mix(in srgb,var(--L) 50%,#fff8e8),color-mix(in srgb,var(--L) 22%,#111215) 80%);
+  color:#1a1712;
+  box-shadow:inset 0 0 0 1px #e6cf96,0 0 14px color-mix(in srgb,var(--L) 45%,transparent);
+}
+
+body[data-maker=orig] .tsw .pos,
+body[data-maker=orig] .tsw .lamp {
+  display:none;
+}
+
+body[data-maker=orig] .tsw .nut {
+  width:58px;
+  height:26px;
+  margin:9px 0;
+  border-radius:13px;
+  background:#1a1b1f;
+  box-shadow:inset 0 0 0 1px #d9b26a66;
+}
+
+body[data-maker=orig] .tsw .lever {
+  left:3px;
+  top:3px;
+  bottom:3px;
+  width:20px;
+  height:auto;
+  margin:0;
+  border-radius:50%;
+  transform:none;
+  background:radial-gradient(circle at 40% 35%,#fff,#d8d2c4);
+  box-shadow:0 1px 3px #000;
+  transition:left .15s;
+}
+
+body[data-maker=orig] .tsw.up .nut {
+  background:linear-gradient(90deg,#c9a45c,#efe3c6);
+  box-shadow:inset 0 0 0 1px #f3e7c9,0 0 10px #d9b26a55;
+}
+
+body[data-maker=orig] .tsw.up .lever {
+  left:35px;
+}

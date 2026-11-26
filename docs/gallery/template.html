@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>SC ship panel: manufacturer styles</title>
+<style>
+:root{--bg:#0b0d10;--card:#151920;--line:#262c36;--fg:#d9dee6;--dim:#8a94a3;--acc:#79d4ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#0b0d10f2;border-bottom:1px solid var(--line);padding:12px 20px}
+h1{margin:0 0 8px;font-size:18px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar b{font-size:12px;color:var(--dim);margin:0 4px 0 10px;font-weight:600}
+.bar b:first-child{margin-left:0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:14px;padding:3px 10px;font-size:12px;cursor:pointer}
+.chip.on{background:var(--acc);color:#04121a;border-color:var(--acc)}
+main{padding:16px 20px 40px}
+section{margin-bottom:26px}
+section h2{font-size:15px;margin:0 0 8px;display:flex;gap:10px;align-items:baseline}
+section h2 small{color:var(--dim);font-weight:400}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.row.grid-page{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;cursor:zoom-in}
+figure img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#000}
+figcaption{padding:5px 8px;font-size:12px;color:var(--dim);display:flex;justify-content:space-between}
+figcaption b{color:var(--fg);font-weight:600}
+#lb{position:fixed;inset:0;z-index:10;background:#000e;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#lb.on{display:flex}
+#lb img{max-width:96vw;max-height:86vh;box-shadow:0 0 40px #000}
+#lb .cap{color:var(--fg);font-size:15px}
+#lb .cap small{color:var(--dim);margin-left:10px}
+#lb button{position:absolute;top:50%;transform:translateY(-50%);background:#ffffff14;border:0;color:#fff;font-size:34px;width:54px;height:80px;cursor:pointer;border-radius:6px}
+#lb .prev{left:14px} #lb .next{right:14px}
+#lb .x{top:20px;right:20px;transform:none;width:44px;height:44px;font-size:24px}
+</style></head><body>
+<header>
+  <h1>Manufacturer styles · SC ship panel</h1>
+  <div class="bar" id="bar"></div>
+</header>
+<main id="main"></main>
+<div id="lb"><button class="x" title="Close (Esc)">✕</button><button class="prev" title="Previous (←)">‹</button>
+  <img alt=""><div class="cap"></div><button class="next" title="Next (→)">›</button></div>
+<script>
+const SHOTS = /*SHOTS*/[];
+const PAGES = /*PAGES*/{};
+// group: by maker (one row per manufacturer) or by page (compare one page across makers)
+let group = "maker", pageF = "all", makerF = "all", list = [], idx = 0;
+const makers = [...new Map(SHOTS.map(s => [s.maker, s.name])).entries()];
+const bar = document.getElementById("bar"), main = document.getElementById("main");
+const chip = (label, on, fn) => { const b = document.createElement("button"); b.className = "chip" + (on ? " on" : ""); b.textContent = label; b.onclick = fn; return b; };
+const lbl = t => { const b = document.createElement("b"); b.textContent = t; return b; };
+function render() {
+  bar.replaceChildren(lbl("Group by"),
+    chip("Manufacturer", group === "maker", () => { group = "maker"; render(); }),
+    chip("Page", group === "page", () => { group = "page"; render(); }),
+    lbl("Page"), chip("All", pageF === "all", () => { pageF = "all"; render(); }),
+    ...Object.entries(PAGES).map(([k, n]) => chip(n, pageF === k, () => { pageF = k; render(); })),
+    lbl("Maker"), chip("All", makerF === "all", () => { makerF = "all"; render(); }),
+    ...makers.map(([k, n]) => chip(n, makerF === k, () => { makerF = k; render(); })));
+  list = SHOTS.filter(s => (pageF === "all" || s.page === pageF) && (makerF === "all" || s.maker === makerF));
+  const groups = group === "maker"
+    ? makers.map(([k, n]) => [n, list.filter(s => s.maker === k), list.find(s => s.maker === k)?.ship])
+    : Object.entries(PAGES).map(([k, n]) => [n, list.filter(s => s.page === k), ""]);
+  if (group === "page") list = groups.flatMap(g => g[1]);   // lightbox order follows the layout
+  main.replaceChildren(...groups.filter(g => g[1].length).map(([title, shots, ship]) => {
+    const sec = document.createElement("section");
+    sec.innerHTML = `<h2>${title}${ship ? `<small>sample ship: ${ship}</small>` : ""}</h2>`;
+    const row = document.createElement("div"); row.className = "row";
+    for (const s of shots) {
+      const f = document.createElement("figure");
+      f.innerHTML = `<img src="${s.img}" alt=""><figcaption><b>${group === "maker" ? PAGES[s.page] : s.name}</b><span>${group === "maker" ? "" : PAGES[s.page]}</span></figcaption>`;
+      f.onclick = () => open(list.indexOf(s));
+      row.appendChild(f);
+    }
+    sec.appendChild(row); return sec;
+  }));
+}
+const lb = document.getElementById("lb"), lbImg = lb.querySelector("img"), lbCap = lb.querySelector(".cap");
+function open(i) { idx = (i + list.length) % list.length; const s = list[idx];
+  lbImg.src = s.img; lbCap.innerHTML = `${s.name} · ${PAGES[s.page]}<small>${idx + 1} / ${list.length} · ${s.ship}</small>`; lb.classList.add("on"); }
+lb.querySelector(".prev").onclick = e => { e.stopPropagation(); open(idx - 1); };
+lb.querySelector(".next").onclick = e => { e.stopPropagation(); open(idx + 1); };
+lb.querySelector(".x").onclick = () => lb.classList.remove("on");
+lb.onclick = e => { if (e.target === lb) lb.classList.remove("on"); };
+document.addEventListener("keydown", e => {
+  if (!lb.classList.contains("on")) return;
+  if (e.key === "ArrowLeft") open(idx - 1); else if (e.key === "ArrowRight") open(idx + 1); else if (e.key === "Escape") lb.classList.remove("on");
+});
+render();
+</script></body></html>

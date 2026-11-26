@@ -1,0 +1,104 @@
+/* Crusader Industries (key "crus"): Civilian airline: white and sky blue, Michroma titles, white bezel.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="crus".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=crus] {
+  --acc: #8cc9ff;
+  --hi: #ffffff;
+  --warn: #ffbe4d;
+  --void: #050a12;
+  --tint: #0e1a2c;
+  --glow: #1d3b66;
+  --font-h: "Michroma",sans-serif;
+  --font-b: "Saira",sans-serif;
+  --wt-b: 600;
+  --ls: .1em;
+  --font-btn: "Saira",sans-serif;
+  --wt-btn: 700;
+  --ls-btn: .08em;
+  --cut: inset(0 round 6px);
+  --cut-plate: inset(0 round 10px);
+  --pattern: linear-gradient(180deg,#8cc9ff0a,transparent 30%);
+  --bz1: #e5ebf2;
+  --bz2: #c3ccd7;
+  --bz3: #aab4c1;
+  --osb1: #ffffff;
+  --osb2: #d3dae3;
+  --bzwell: #6d7886;
+  --bzring: #f2f5f9;
+  --bztext: #33404f;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#0c1a2e,#020406 78%);
+  --mfd-font: "Saira";
+}
+
+body[data-maker=crus] .grp>h2 {
+  font-size:10px;
+  letter-spacing:.32em;
+}
+
+body[data-maker=crus] .ann {
+  border-radius:3px;
+  background:linear-gradient(180deg,#2c3542,#232b36);
+  box-shadow:inset 0 1px 0 #ffffff14,inset 0 0 0 1px #0d121a;
+  color:#5d6878;
+  text-shadow:none;
+  font-family:"Saira",sans-serif;
+  font-weight:700;
+}
+
+body[data-maker=crus] .ann:is(.g,.a,.r,.c) {
+  background:linear-gradient(180deg,#1c2430,#141a23);
+  color:var(--L);
+  text-shadow:0 0 6px var(--L),0 0 1px #fff;
+}
+
+body[data-maker=crus] .tsw .pos,
+body[data-maker=crus] .tsw .lamp {
+  display:none;
+}
+
+body[data-maker=crus] .tsw .lever {
+  display:none;
+}
+
+body[data-maker=crus] .tsw .nut {
+  width:56px;
+  height:48px;
+  border-radius:3px;
+  background:linear-gradient(180deg,#3a4452,#2a323d);
+  box-shadow:inset 0 1px 0 #ffffff22,0 0 0 2px #10151c,0 3px 0 #000;
+}
+
+body[data-maker=crus] .tsw .nut::before {
+  content:"OFF";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:8px;
+  text-align:center;
+  font:700 13px/1 "Saira",sans-serif;
+  color:#f2f6fb;
+  text-shadow:0 0 6px #fff;
+}
+
+body[data-maker=crus] .tsw .nut::after {
+  content:"";
+  position:absolute;
+  left:13px;
+  right:13px;
+  top:9px;
+  height:5px;
+  border-radius:1px;
+  background:#1c232c;
+}
+
+body[data-maker=crus] .tsw.up .nut::before {
+  content:"ON";
+  color:#5d6878;
+  text-shadow:none;
+}
+
+body[data-maker=crus] .tsw.up .nut::after {
+  background:#8cc9ff;
+  box-shadow:0 0 8px #8cc9ff;
+}

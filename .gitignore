@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+# extracted from the game's Data.p4k (CIG's data) - regenerate with tools/p4k.py + tools/cryxml.py
+tools/defaultProfile.*
+# extracted from StarCitizen.exe (CIG's schema) - regenerate with tools/telemetry_schema.py
+telemetry.desc
+docs/gallery/img/

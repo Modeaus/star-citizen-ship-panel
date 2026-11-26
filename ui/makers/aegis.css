@@ -1,0 +1,88 @@
+/* Aegis Dynamics (key "aegs"): Military-sleek: steel white on black, red cautions, sharp chamfers, Orbitron.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="aegs".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=aegs] {
+  --acc: #dfe6f0;
+  --hi: #ffffff;
+  --warn: #ff4f3a;
+  --void: #040507;
+  --tint: #0d1015;
+  --glow: #262c36;
+  --font-h: "Orbitron",sans-serif;
+  --font-btn: "Orbitron",sans-serif;
+  --ls-btn: .08em;
+  --wt-btn: 600;
+  --cut: polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  --cut-plate: polygon(26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%,0 26px);
+  --pattern: repeating-linear-gradient(90deg,#ffffff06 0 1px,transparent 1px 40px);
+  --bz1: #1d2026;
+  --bz2: #121418;
+  --bz3: #0b0c0f;
+  --osb1: #5d646e;
+  --osb2: #383d45;
+  --bzring: #4a515c;
+  --bztext: #e6ebf2;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#10141b,#020406 78%);
+  --mfd-ink: #e8eef6;
+  --mfd-font: "B612 Mono";
+}
+
+body[data-maker=aegs] .grp>h2::before {
+  width:10px;
+  height:3px;
+  box-shadow:0 5px 0 var(--acc),0 0 6px var(--acc);
+}
+
+body[data-maker=aegs] .ann {
+  position:relative;
+  border-radius:1px;
+  padding-top:5px;
+  background:#0a0c10;
+  box-shadow:inset 0 0 0 1px #2a3038;
+  color:#5a6470;
+  text-shadow:none;
+}
+
+body[data-maker=aegs] .ann::before {
+  content:"";
+  position:absolute;
+  left:7px;
+  right:7px;
+  top:4px;
+  height:3px;
+  background:#1c2128;
+}
+
+body[data-maker=aegs] .ann:is(.g,.a,.r,.c) {
+  color:#eef3f8;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--L) 22%,#0a0c10),#0a0c10 80%);
+}
+
+body[data-maker=aegs] .ann:is(.g,.a,.r,.c)::before {
+  background:var(--L);
+  box-shadow:0 0 8px var(--L),0 0 2px #fff;
+}
+
+body[data-maker=aegs] .tsw .nut {
+  overflow:visible;
+}
+
+body[data-maker=aegs] .tsw .nut::after {
+  content:"";
+  position:absolute;
+  left:-10px;
+  right:-10px;
+  top:-15px;
+  bottom:-4px;
+  border:3px solid #4a515c;
+  border-top:0;
+  border-radius:0 0 7px 7px;
+  pointer-events:none;
+  box-shadow:0 2px 0 #000;
+}
+
+body[data-maker=aegs] .tsw.up .lamp {
+  background:var(--warn);
+  box-shadow:0 0 7px var(--warn);
+}

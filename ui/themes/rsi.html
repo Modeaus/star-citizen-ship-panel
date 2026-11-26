@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>SC Ship Panel · RSI</title>
+<style>
+/* RSI theme — modelled on Star Citizen's 4.x "Building Blocks" MFD look:
+   translucent glass, chamfered corners, ice-blue linework, amber for power/caution. */
+@font-face{font-family:"Electrolize";src:url(/fonts/Electrolize-Regular.ttf)}
+@font-face{font-family:"Rajdhani";src:url(/fonts/Rajdhani-Medium.ttf);font-weight:500}
+@font-face{font-family:"Rajdhani";src:url(/fonts/Rajdhani-SemiBold.ttf);font-weight:600}
+@font-face{font-family:"Rajdhani";src:url(/fonts/Rajdhani-Bold.ttf);font-weight:700}
+:root{
+  --ice:#79d4ff; --ice-hi:#d4f3ff; --ice-mid:#4aaed9; --ice-dim:#2f6f90; --ice-faint:#79d4ff1f;
+  --line:#79d4ff5c; --line-hi:#9fe2ffcc;
+  --amber:#ffa53a; --amber-dim:#a8661c; --red:#ff4d4d;
+  --glass:#0a1724c4; --glass-hi:#10243ad0; --void:#03070c;
+  --cut:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  --cut-plate:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px);
+}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none}
+body{
+  display:grid;grid-template-columns:286px 1fr 286px;grid-template-rows:1fr 30px;gap:9px;padding:9px;
+  width:1280px;height:800px;color:var(--ice-hi);
+  font:600 13px/1.1 "Rajdhani",sans-serif;letter-spacing:.14em;text-transform:uppercase;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 42%,#0f3550aa,transparent 70%),
+    radial-gradient(circle at 1px 1px,#79d4ff14 1px,transparent 1.5px) 0 0/16px 16px,
+    radial-gradient(ellipse at 50% 50%,#06111b,var(--void) 80%);
+}
+
+/* ---------- glass panels with cut corners ---------- */
+.plate{position:relative;padding:10px 11px 11px;isolation:isolate;clip-path:var(--cut-plate);background:var(--line)}
+.plate::before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:var(--cut-plate);
+  background:linear-gradient(180deg,var(--glass-hi),var(--glass) 40%),var(--void)}
+/* bright corner accents */
+.plate::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(var(--ice),var(--ice)) right 0 top 0/26px 2px no-repeat,
+    linear-gradient(var(--ice),var(--ice)) left 0 bottom 0/26px 2px no-repeat}
+.grp{position:relative}
+.grp+.grp{margin-top:10px}
+.grp>h2{display:flex;align-items:center;gap:8px;margin:0 0 8px;
+  font:400 12px/1 "Electrolize",sans-serif;letter-spacing:.24em;color:var(--ice)}
+.grp>h2::before{content:"";width:4px;height:12px;background:var(--ice);box-shadow:0 0 6px var(--ice)}
+.grp>h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.grp>h2 small{order:3;font:500 10px "Rajdhani";letter-spacing:.12em;color:var(--ice-dim)}
+section.col{display:flex;flex-direction:column;gap:9px;min-height:0}
+section.col>.plate{flex:1 1 auto;display:flex;flex-direction:column}
+.plate>.grp{flex:1;display:flex;flex-direction:column}
+.grp>.row,.grp>.dist{flex:1;grid-auto-rows:1fr}
+.grp>.row[style]{flex:.6}
+.row{display:grid;gap:6px}
+.r2{grid-template-columns:repeat(2,1fr)}.r3{grid-template-columns:repeat(3,1fr)}.r4{grid-template-columns:repeat(4,1fr)}
+
+/* ---------- buttons: chamfered outline, fill when active ---------- */
+button{
+  --bl:var(--line); --bf:linear-gradient(180deg,#0f2235e6,#081521e6);
+  font:400 13px/1.05 "Electrolize",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--ice-hi);
+  position:relative;isolation:isolate;cursor:pointer;min-height:46px;padding:6px 4px 5px;border:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  clip-path:var(--cut);background:var(--bl);transition:color .15s,background .15s;
+}
+button::before{content:"";position:absolute;inset:1px;z-index:-1;clip-path:var(--cut);background:var(--bf);transition:background .15s}
+button .k{font:500 10px/1 "Rajdhani",sans-serif;letter-spacing:.06em;text-transform:none;color:var(--ice-mid)}
+button.big{min-height:54px;font-size:16px;letter-spacing:.08em}
+button.sel{--bl:var(--ice);--bf:linear-gradient(180deg,#8fdcff,#4cb7e6);color:#031420}
+button.sel .k{color:#08324a}
+button.flash{--bl:var(--ice-hi);--bf:linear-gradient(180deg,#e2f7ff,#8fdcff);color:#031420;filter:drop-shadow(0 0 8px #79d4ffaa)}
+button.flash .k{color:#08324a}
+button.amber{--bl:#ffa53a88;color:#ffd7a6} button.amber .k{color:var(--amber-dim)}
+button.amber.sel,button.amber.flash{--bl:var(--amber);--bf:linear-gradient(180deg,#ffc27a,#ff9a24);color:#2a1500}
+button.amber.sel .k,button.amber.flash .k{color:#5a3000}
+button.hold{--bl:#ff4d4d99;--bf:repeating-linear-gradient(135deg,#2a0b0e 0 7px,#200809 7px 14px);color:#ffc9c9}
+button.hold .k{color:#b85a5a}
+button.hold .k::before{content:"HOLD · "}
+button.hold::after{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:0;z-index:-1;background:#ff4d4d88}
+button.hold.arming::after{width:calc(100% - 2px);transition:width var(--hold,900ms) linear}
+button.hold.flash{--bf:var(--red);color:#fff}
+button[data-mode="hold"]:not(.hold) .k::after{content:" · hold"}
+
+/* ---------- power allocation pips ---------- */
+.dist{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.dist .c{display:flex;flex-direction:column;gap:6px}
+.dist .c>button{flex:none}
+.dist .lab{text-align:center;font:400 12px "Electrolize";letter-spacing:.2em;color:var(--ice)}
+.dist .bar{flex:1;min-height:96px;display:flex;flex-direction:column-reverse;gap:4px;padding:0 10px}
+.dist .bar i{display:block;flex:1;border:1px solid var(--ice-dim);background:transparent;
+  clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,0 100%)}
+.dist .bar i.on{background:var(--ice);border-color:var(--ice);box-shadow:0 0 8px #79d4ff88}
+.dist .bar i.on.hi{background:var(--amber);border-color:var(--amber)}
+.dist button{min-height:40px;font-size:20px}
+.dist button.max{font-size:12px;min-height:36px}
+.note{font:500 10px/1.25 "Rajdhani";color:var(--ice-dim);letter-spacing:.04em;text-transform:none;margin-top:7px}
+
+/* ---------- holographic ship displays ---------- */
+.views{display:flex;flex-direction:column;gap:9px;min-height:0;flex:1}
+.mfd{padding:9px 11px 9px}
+.mfd .cap{display:flex;align-items:center;gap:10px;font:400 12px "Electrolize";letter-spacing:.24em;color:var(--ice);margin:0 0 4px}
+.mfd .cap::before{content:"";width:4px;height:12px;background:var(--ice);box-shadow:0 0 6px var(--ice)}
+.mfd .cap span:last-child{margin-left:auto;font:500 10px "Rajdhani";color:var(--ice-dim);letter-spacing:.2em}
+.screen{position:relative}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:"Rajdhani",sans-serif;font-weight:600}
+.wire{fill:none;stroke:var(--ice);stroke-width:1.3;stroke-linejoin:round;filter:drop-shadow(0 0 4px #79d4ffaa)}
+.wire.fill{fill:url(#holo)}
+.wire.thin{stroke-width:.7;opacity:.45}
+.leader{stroke:var(--ice-dim);stroke-width:1;fill:none}
+.dot{fill:var(--ice-hi)}
+.grid{stroke:none}
+.tick{stroke:#79d4ff40;stroke-width:1}
+.arc{fill:none;stroke-linecap:butt;cursor:pointer}
+.arc-bg{stroke:#79d4ff24;stroke-dasharray:11 3}
+.arc-lvl{stroke-dasharray:11 3}
+.arc-edge{stroke:var(--ice-dim);fill:none;pointer-events:none;opacity:.8}
+.arc-hit{stroke:transparent;pointer-events:stroke}
+.arc-lab{fill:var(--ice-hi);font:400 14px "Electrolize";letter-spacing:.3em;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.arc-cnt{fill:var(--amber);font-size:10px;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.shield.flash .arc-bg{stroke:#79d4ff66}
+.chip{cursor:pointer}
+.chip path.box{fill:#0a1724e0;stroke:var(--line-hi);stroke-width:1}
+.chip text{fill:var(--ice-hi);font:400 12px "Electrolize";text-anchor:middle;dominant-baseline:middle;pointer-events:none;letter-spacing:.03em}
+.chip text.k{fill:var(--ice-mid);font:500 10px "Rajdhani";letter-spacing:.04em}
+.chip.flash path.box{fill:var(--ice-hi);stroke:#fff} .chip.flash text{fill:#031420}
+.vtitle{fill:var(--ice-dim);font-size:11px;letter-spacing:.24em}
+
+/* ---------- status strip ---------- */
+footer{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 4px;border-top:1px solid var(--line)}
+footer .tag{font:400 11px "Electrolize";color:var(--ice);letter-spacing:.24em}
+footer #log{flex:1;font:600 14px/1 "Rajdhani";letter-spacing:.14em;color:var(--ice-hi);white-space:nowrap;overflow:hidden}
+footer #log::before{content:"▸ ";color:var(--ice)}
+footer #log.err{color:var(--red)}
+footer button{min-height:22px;padding:0 14px;font-size:11px;flex-direction:row}
+/* live ship state (telemetry.js): sel = on, tm-warn = door open */
+.chip.sel path.box{fill:#4cb7e6;stroke:var(--ice-hi)} .chip.sel text{fill:#031420} .chip.sel text.k{fill:#08324a}
+.chip.tm-warn path.box{fill:#ff9a24;stroke:var(--amber)} .chip.tm-warn text{fill:#2a1500}
+button.tm-warn{--bl:var(--amber);color:#ffd7a6}
+</style>
+</head>
+<body>
+
+<!-- ================= LEFT: POWER (switches: ui/cockpit.js) ================= -->
+<section class="col">
+  <div class="plate">
+    <div class="grp"><h2>Power</h2>
+      <div class="row" style="flex:none"><button class="big amber" data-a="flight_ready">Flight Ready</button></div>
+      <div data-cp="power"></div>
+    </div>
+  </div>
+  <div class="plate" style="flex:none">
+    <div class="grp"><h2>Fuel</h2>
+      <div data-cp="fuel"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CENTER: MFDs ================= -->
+<section class="views">
+  <div class="plate mfd"><div class="cap"><span>Shields</span><span>Top</span></div>
+    <div class="screen"><svg id="top" viewBox="0 0 640 410"></svg></div></div>
+  <div class="plate mfd"><div class="cap"><span>Ship Systems</span><span>Side</span></div>
+    <div class="screen"><svg id="side" viewBox="0 0 640 316"></svg></div></div>
+</section>
+
+<!-- ================= RIGHT: ANNUNCIATORS (ui/cockpit.js) ================= -->
+<section class="col">
+  <div class="plate">
+    <div class="grp"><h2>Annunciators</h2>
+      <div data-cp="annun"></div>
+    </div>
+  </div>
+  <div class="plate" style="flex:none">
+    <div class="grp"><h2>Landing / Docking</h2>
+      <div class="row r2" style="flex:none">
+        <button data-a="atc">Request Landing</button>
+        <button data-a="dock_req">Request Docking</button>
+      </div>
+      <div class="row r3" style="flex:none;margin-top:6px">
+        <button class="amber" data-a="autoland">Auto Land</button>
+        <button class="amber" data-a="dock_go">Auto Dock</button>
+        <button data-a="dock_view">Dock Cam</button>
+      </div>
+    </div>
+  </div>
+  <div class="plate" style="flex:none">
+    <div class="grp"><h2>Emergency</h2>
+      <div class="row r2" style="flex:none">
+        <button class="hold" data-a="exit_seat">Exit</button>
+        <button class="hold" data-a="eject">Eject</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="tag">STATUS</span>
+  <span id="log">Systems ready</span>
+  <button id="sticks" title="Console: pp_resortdevices joystick 1 2 (swap left/right stick numbering)">Swap sticks</button>
+  <button id="theme">Style</button>
+  <button id="hide">Hide</button>
+</footer>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+let ACTIONS = {};
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const pretty = k => k.split("+").map(p => ({lalt:"LAlt",ralt:"RAlt",lshift:"LShift",rshift:"RShift",lctrl:"LCtrl",rctrl:"RCtrl"}[p]
+  || (p.startsWith("np_") ? "Num" + ({add: "+", subtract: "−", multiply: "*"}[p.slice(3)] || p.slice(3)) : ({pgup: "PgUp", pgdn: "PgDn", home: "Home", end: "End"}[p] || p.toUpperCase())))).join("+");
+
+/* ---------- geometry helpers ---------- */
+function arcPath(cx, cy, rx, ry, a0, a1) {
+  const r = d => d * Math.PI / 180;
+  const p = a => [cx + rx * Math.cos(r(a)), cy + ry * Math.sin(r(a))];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  return `M${x0.toFixed(1)},${y0.toFixed(1)} A${rx},${ry} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;
+}
+const shieldCount = {};
+function shieldArc(svg, id, cx, cy, rx, ry, a0, a1, label, lx, ly, rot = 0, sw = 44) {
+  const g = el("g", {"data-a": id, class: "shield"}, svg);
+  el("path", {d: arcPath(cx, cy, rx, ry, a0, a1), class: "arc arc-bg", "stroke-width": sw}, g);
+  el("path", {d: arcPath(cx, cy, rx, ry, a0, a1), class: "arc arc-lvl", "stroke-width": sw, stroke: "#79d4ff", opacity: 0}, g);
+  el("path", {d: arcPath(cx, cy, rx + sw / 2, ry + sw / 2, a0, a1), class: "arc-edge"}, g);
+  el("path", {d: arcPath(cx, cy, rx - sw / 2, ry - sw / 2, a0, a1), class: "arc-edge"}, g);
+  el("path", {d: arcPath(cx, cy, rx, ry, a0, a1), class: "arc arc-hit", "stroke-width": sw + 10}, g);
+  const t = el("text", {x: lx, y: ly, class: "arc-lab", transform: `rotate(${rot} ${lx} ${ly})`}, g); t.textContent = label;
+  const c = el("text", {x: lx, y: ly + 14, class: "arc-cnt", transform: `rotate(${rot} ${lx} ${ly})`}, g);
+  shieldCount[id] = {n: 0, g, c};
+}
+function chip(svg, id, x, y, w, label, toX, toY) {
+  if (toX !== undefined) {
+    const ex = x + (toX > x + w ? w : (toX < x ? 0 : w / 2)), ey = y + 19;
+    const mx = ex + (toX > ex ? 12 : -12);
+    el("path", {d: `M${ex},${ey} L${mx},${ey} L${toX},${toY}`, class: "leader"}, svg);
+    el("circle", {cx: toX, cy: toY, r: 2.5, class: "dot"}, svg);
+  }
+  const g = el("g", {"data-a": id, class: "chip"}, svg);
+  const c = 7;
+  el("path", {class: "box", d: `M${x},${y} H${x + w - c} L${x + w},${y + c} V${y + 38} H${x + c} L${x},${y + 38 - c} Z`}, g);
+  el("text", {x: x + w / 2, y: y + 14}, g).textContent = label;
+  el("text", {x: x + w / 2, y: y + 29, class: "k"}, g);
+  return g;
+}
+function backdrop(svg, w, h) {
+  const d = el("defs", {}, svg);
+  const lg = el("linearGradient", {id: "holo", x1: 0, y1: 0, x2: 0, y2: 1}, d);
+  el("stop", {offset: 0, "stop-color": "#79d4ff", "stop-opacity": .22}, lg);
+  el("stop", {offset: 1, "stop-color": "#79d4ff", "stop-opacity": .04}, lg);
+  const rg = el("radialGradient", {id: "floor"}, d);
+  el("stop", {offset: 0, "stop-color": "#79d4ff", "stop-opacity": .10}, rg);
+  el("stop", {offset: 1, "stop-color": "#79d4ff", "stop-opacity": 0}, rg);
+  el("ellipse", {cx: w / 2, cy: h / 2, rx: w * .36, ry: h * .42, fill: "url(#floor)"}, svg);
+}
+
+/* ---------- MFD 1: plan view (nose up) ---------- */
+function drawTop() {
+  const s = $("#top"), cx = 320, cy = 205;
+  backdrop(s, 640, 410);
+  // heading ticks around the shield ring
+  for (let a = 0; a < 360; a += 10) {
+    const r = Math.PI * (a - 90) / 180, r0 = a % 30 ? 200 : 196;
+    el("line", {x1: cx + r0 * Math.cos(r), y1: cy + r0 * Math.sin(r), x2: cx + 204 * Math.cos(r), y2: cy + 204 * Math.sin(r), class: "tick"}, s);
+  }
+  shieldArc(s, "shield_front", cx, cy, 170, 170, -133, -47, "FRONT", cx, cy - 170);
+  shieldArc(s, "shield_right", cx, cy, 170, 170, -43, 43, "RIGHT", cx + 170, cy, 90);
+  shieldArc(s, "shield_back", cx, cy, 170, 170, 47, 133, "REAR", cx, cy + 170);
+  shieldArc(s, "shield_left", cx, cy, 170, 170, 137, 223, "LEFT", cx - 170, cy, -90);
+
+  const g = el("g", {transform: "translate(0,-14)"}, s);   // ship art drawn for cy=222
+  const W = (d, c = "wire fill") => el("path", {d, class: c}, g);
+  W("M320,92 L334,124 L342,170 L346,240 L348,300 L338,338 L302,338 L292,300 L294,240 L298,170 L306,124 Z");
+  W("M346,214 L448,276 L452,300 L348,292 Z");
+  W("M294,214 L192,276 L188,300 L292,292 Z");
+  W("M341,150 L372,168 L372,178 L343,174 Z");
+  W("M299,150 L268,168 L268,178 L297,174 Z");
+  W("M352,250 L374,250 L378,342 L350,342 Z");
+  W("M288,250 L266,250 L262,342 L290,342 Z");
+  el("ellipse", {cx: 320, cy: 152, rx: 10, ry: 24, class: "wire"}, g);
+  W("M320,92 L320,338 M298,200 L342,200 M294,260 L346,260 M346,232 L430,280 M294,232 L210,280 M352,300 L378,300 M288,300 L262,300", "wire thin");
+  W("M352,342 L356,352 M364,342 L364,354 M376,342 L372,352 M288,342 L284,352 M276,342 L276,354 M264,342 L268,352", "wire thin");
+  el("circle", {cx: 450, cy: 288, r: 2.5, fill: "#4dff9a"}, g);
+  el("circle", {cx: 190, cy: 288, r: 2.5, fill: "#ff4d4d"}, g);
+
+  const y = v => v - 14;
+  chip(s, "lights", 10, 26, 98, "Headlights", 318, y(96));
+  chip(s, "running", 10, 72, 98, "Running Lts", 190, y(288));
+  chip(s, "cabin", 10, 118, 98, "Cabin Lts", 312, y(152));
+  chip(s, "nightvision", 10, 164, 98, "Light Amp", 320, y(132));
+  chip(s, "vtol", 532, 26, 98, "VTOL", 366, y(300));
+  chip(s, "transform", 532, 72, 98, "Transform", 446, y(282));
+  chip(s, "doors", 532, 118, 98, "Doors", 330, y(180));
+  chip(s, "doorlocks", 532, 164, 98, "Door Locks", 336, y(196));
+  chip(s, "shield_reset", 10, 362, 98, "Reset Shields");
+  el("text", {x: 630, y: 398, class: "vtitle", "text-anchor": "end"}, s).textContent = "Tap a face to raise it";
+}
+
+/* ---------- MFD 2: profile view (nose right) ---------- */
+function drawSide() {
+  const s = $("#side"), cx = 320, cy = 158;
+  backdrop(s, 640, 316);
+  shieldArc(s, "shield_top", cx, cy, 206, 118, 186, 354, "TOP", cx, cy - 118, 0, 36);
+  shieldArc(s, "shield_bottom", cx, cy, 206, 118, 6, 174, "BOTTOM", cx, cy + 118, 0, 36);
+
+  const g = el("g", {transform: "translate(0,18)"}, s);
+  const W = (d, c = "wire fill") => el("path", {d, class: c}, g);
+  W("M470,142 L440,128 L400,120 L372,112 L346,112 L330,122 L230,124 L196,96 L182,96 L186,126 L160,130 L160,156 L200,160 L300,164 L420,158 Z");
+  W("M372,112 L404,121 L380,124 L352,124 Z", "wire");
+  W("M160,132 L150,136 L150,152 L160,156", "wire");
+  W("M200,160 L300,164 M230,124 L230,162 M330,122 L330,163 M420,158 L420,130 M186,126 L330,122", "wire thin");
+  W("M260,124 L262,116 L300,116 L302,123", "wire");
+  W("M236,162 L230,190 M224,192 L240,192 M300,164 L300,190 M292,192 L308,192 M404,159 L410,190 M402,192 L418,192", "wire");
+  el("circle", {cx: 466, cy: 140, r: 2.5, fill: "#fff3c4"}, g);
+  // horizon / waterline
+  el("line", {x1: 130, y1: 171, x2: 510, y2: 171, class: "tick", "stroke-dasharray": "2 6"}, s);
+
+  chip(s, "ports", 10, 22, 98, "Port Locks", 280, 134);
+  chip(s, "dock_mode", 532, 22, 98, "Dock Mode", 302, 136);
+  chip(s, "gear", 10, 252, 98, "Landing Gear", 232, 210);
+  chip(s, "autoland", 532, 252, 98, "Auto-Land", 410, 210);
+}
+
+/* ---------- power estimate ---------- */
+const PIPS = 8, pip = {wep: 3, eng: 3, shd: 3};
+function drawBars() {
+  for (const k in pip) {
+    const b = $("#bar-" + k); if (!b) continue; b.innerHTML = "";
+    for (let i = 0; i < PIPS; i++) {
+      const n = document.createElement("i");
+      if (i < pip[k]) n.className = i >= 6 ? "on hi" : "on";
+      b.appendChild(n);
+    }
+  }
+}
+function applyPip(spec) {
+  if (spec === "reset") { pip.wep = pip.eng = pip.shd = 3; return drawBars(); }
+  const [k, v] = spec.split(":");
+  pip[k] = v === "max" ? PIPS : Math.max(0, Math.min(PIPS, pip[k] + Number(v)));
+  drawBars();
+}
+
+/* ---------- press handling ---------- */
+function log(msg, err) { const l = $("#log"); l.textContent = msg; l.classList.toggle("err", !!err); }
+async function fire(id, node) {
+  node.classList.add("flash"); setTimeout(() => node.classList.remove("flash"), 280);
+  const a = ACTIONS[id] || {};
+  try {
+    const r = await fetch("/api/press/" + id, {method: "POST"});
+    if (!r.ok) throw new Error(await r.text());
+    const how = a.mode === "hold" ? " HLD" : a.mode === "double" ? " x2" : "";
+    log(`${a.label || id}  ·  ${pretty(a.keys || "?")}${how.toLowerCase()}`);
+  } catch (e) { log("Failed  " + id + "  " + e.message, true); return; }
+
+  if (node.dataset.group) document.querySelectorAll(`[data-group="${node.dataset.group}"]`).forEach(b => b.classList.toggle("sel", b === node));
+  if (node.dataset.pip) applyPip(node.dataset.pip);
+  if (id === "shield_reset") for (const k in shieldCount) setShield(k, 0);
+  else if (shieldCount[id]) setShield(id, shieldCount[id].n + 1);
+}
+function setShield(id, n) {
+  const s = shieldCount[id]; s.n = Math.min(n, 4);
+  s.g.querySelector(".arc-lvl").setAttribute("opacity", s.n ? 0.12 + s.n * 0.13 : 0);
+  s.c.textContent = s.n ? "▲".repeat(s.n) : "";
+}
+
+function bind() {
+  document.querySelectorAll("[data-a]").forEach(node => {
+    const id = node.dataset.a, a = ACTIONS[id];
+    if (!a) { node.style.opacity = .3; return; }
+    if (node.tagName === "BUTTON") {
+      node.dataset.mode = a.mode;
+      const k = document.createElement("span"); k.className = "k"; k.textContent = pretty(a.keys); node.appendChild(k);
+    } else {
+      const k = node.querySelector("text.k"); if (k) k.textContent = pretty(a.keys) + (a.mode === "hold" ? " · hold" : "");
+    }
+    if (node.classList.contains("hold")) {          // guarded: hold to lift guard
+      let t;
+      const cancel = () => { clearTimeout(t); node.classList.remove("arming"); };
+      node.addEventListener("pointerdown", ev => { ev.preventDefault(); node.classList.add("arming");
+        t = setTimeout(() => { node.classList.remove("arming"); fire(id, node); }, 900); });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(e => node.addEventListener(e, cancel));
+    } else {
+      node.addEventListener("pointerdown", ev => { ev.preventDefault(); fire(id, node); });
+    }
+  });
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  $("#hide").addEventListener("pointerdown", () => fetch("/api/hide", {method: "POST"}));
+}
+
+drawTop(); drawSide(); drawBars();
+fetch("/api/actions").then(r => r.json()).then(a => { ACTIONS = a; bind(); })
+  .catch(e => log("Backend unreachable  " + e.message, true));
+</script>
+<script src="/cockpit.js"></script>
+<script src="/mfd.js"></script>
+<script src="/telemetry.js"></script>
+<script src="/theme.js"></script>
+</body>
+</html>

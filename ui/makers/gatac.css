@@ -1,0 +1,78 @@
+/* Gatac Manufacture (key "gama"): Xi'an (Gatac): teal, mirrored asymmetric curves, Jura.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="gama".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=gama] {
+  --acc: #5ff0e6;
+  --hi: #e3fffd;
+  --warn: #ffd86a;
+  --void: #030808;
+  --tint: #08191a;
+  --glow: #0c3a3a;
+  --font-h: "Jura",sans-serif;
+  --font-b: "Jura",sans-serif;
+  --wt-b: 700;
+  --ls: .1em;
+  --font-btn: "Jura",sans-serif;
+  --wt-btn: 700;
+  --cut: inset(0 round 2px 20px 2px 20px);
+  --cut-plate: inset(0 round 4px 34px 4px 34px);
+  --plate-accent: transparent;
+  --bz1: #1d2c2c;
+  --bz2: #121e1e;
+  --bz3: #0c1515;
+  --osb1: #bfe3e1;
+  --osb2: #7aa8a5;
+  --bzring: #2b4444;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#082020,#020406 78%);
+  --mfd-font: "Jura";
+}
+
+body[data-maker=gama] .ann {
+  clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,11px 100%,0 50%);
+  border-radius:0;
+  background:linear-gradient(180deg,#0e2424,#081616);
+  box-shadow:none;
+  color:#4a7a78;
+  text-shadow:none;
+}
+
+body[data-maker=gama] .ann:is(.g,.a,.r,.c) {
+  background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--L) 55%,white),var(--L) 45%,color-mix(in srgb,var(--L) 45%,#081818));
+  color:#021212;
+  text-shadow:0 0 3px color-mix(in srgb,var(--L) 30%,white);
+}
+
+body[data-maker=gama] .tsw .pos,
+body[data-maker=gama] .tsw .lamp {
+  display:none;
+}
+
+body[data-maker=gama] .tsw .lever {
+  display:none;
+}
+
+body[data-maker=gama] .tsw .nut {
+  width:56px;
+  height:50px;
+  border-radius:0;
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+  background:#1a4040;
+  box-shadow:none;
+}
+
+body[data-maker=gama] .tsw .nut::before {
+  content:"";
+  position:absolute;
+  inset:7px 10px;
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+  background:#0b1e1e;
+}
+
+body[data-maker=gama] .tsw.up .nut {
+  background:#5ff0e6;
+}
+
+body[data-maker=gama] .tsw.up .nut::before {
+  background:radial-gradient(circle,#effffe,#5ff0e6 75%);
+}

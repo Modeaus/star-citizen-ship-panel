@@ -1,0 +1,97 @@
+/* Aopoa (key "xian"): Xi'an (Aopoa): jade green, asymmetric curves, Jura.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="xian".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=xian] {
+  --acc: #7dffb5;
+  --hi: #e6fff1;
+  --warn: #e9ff7a;
+  --void: #030806;
+  --tint: #091a12;
+  --glow: #0f3d26;
+  --font-h: "Jura",sans-serif;
+  --font-b: "Jura",sans-serif;
+  --wt-b: 700;
+  --ls: .1em;
+  --font-btn: "Jura",sans-serif;
+  --wt-btn: 700;
+  --cut: inset(0 round 20px 2px 20px 2px);
+  --cut-plate: inset(0 round 34px 4px 34px 4px);
+  --plate-accent: transparent;
+  --bz1: #1f2e27;
+  --bz2: #13201a;
+  --bz3: #0d1712;
+  --osb1: #bfe6d1;
+  --osb2: #7fae95;
+  --bzring: #2c4538;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#0a2216,#020406 78%);
+  --mfd-font: "Jura";
+}
+
+body[data-maker=xian] .grp>h2::before {
+  width:16px;
+  height:8px;
+  border-radius:8px 0 8px 0;
+}
+
+body[data-maker=xian] .ann {
+  border-radius:16px 3px 16px 3px;
+  background:#08160f;
+  box-shadow:inset 0 0 0 1px #7dffb52a;
+  color:#4f7a62;
+  text-shadow:none;
+}
+
+body[data-maker=xian] .ann:is(.g,.a,.r,.c) {
+  background:linear-gradient(115deg,color-mix(in srgb,var(--L) 60%,#08160f),color-mix(in srgb,var(--L) 12%,#08160f) 45%,color-mix(in srgb,var(--L) 60%,#08160f) 90%) 0 0/220% 100%;
+  animation:xian-flow 3.5s ease-in-out infinite alternate;
+  color:#f0fff6;
+  text-shadow:0 0 5px var(--L);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--L) 70%,transparent);
+}
+
+body[data-maker=xian] .ann.blink {
+  animation:ann-blink .5s steps(2,start) infinite;
+}
+
+@keyframes xian-flow {
+  to{background-position:100% 0}
+}
+
+body[data-maker=xian] .tsw .pos,
+body[data-maker=xian] .tsw .lamp {
+  display:none;
+}
+
+body[data-maker=xian] .tsw .lever {
+  display:none;
+}
+
+body[data-maker=xian] .tsw .nut {
+  width:42px;
+  height:60px;
+  border-radius:20px 4px 20px 4px;
+  background:#08160f;
+  box-shadow:inset 0 0 0 1px #7dffb544;
+  overflow:hidden;
+}
+
+body[data-maker=xian] .tsw .nut::before {
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:14%;
+  background:linear-gradient(0deg,#7dffb5aa,#7dffb500);
+  transition:height .25s;
+}
+
+body[data-maker=xian] .tsw.up .nut::before {
+  height:100%;
+  background:linear-gradient(0deg,#7dffb5dd,#7dffb522);
+}
+
+body[data-maker=xian] .tsw.up .nut {
+  box-shadow:inset 0 0 0 1px #7dffb5,0 0 12px #7dffb555;
+}

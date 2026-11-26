@@ -1,0 +1,22 @@
+/* Shared by every maker: the lamp colour (--L) for each annunciator state, so a light means the same
+   thing in every style. green = normal, amber = caution, red = warning, blue = info. */
+
+body[data-maker] .ann {
+  --L:transparent;
+}
+
+body[data-maker] .ann.g {
+  --L:#5dff7a;
+}
+
+body[data-maker] .ann.a {
+  --L:#ffb21e;
+}
+
+body[data-maker] .ann.r {
+  --L:#ff3b2f;
+}
+
+body[data-maker] .ann.c {
+  --L:#79d4ff;
+}

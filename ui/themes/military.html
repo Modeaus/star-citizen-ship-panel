@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>SC Ship Panel</title>
+<style>
+@font-face{font-family:"B612";src:url(/fonts/B612-Regular.ttf);font-weight:400}
+@font-face{font-family:"B612";src:url(/fonts/B612-Bold.ttf);font-weight:700}
+@font-face{font-family:"B612 Mono";src:url(/fonts/B612Mono-Regular.ttf);font-weight:400}
+@font-face{font-family:"B612 Mono";src:url(/fonts/B612Mono-Bold.ttf);font-weight:700}
+:root{
+  --bay:#141617; --plate:#2b2f31; --plate-hi:#3a3f42; --plate-lo:#1c1f20;
+  --legend:#e9e6dc; --legend-dim:#8b9094; --silk:#c9c6bc;
+  --nvg:#62ff7d; --nvg-dim:#1f6b2e; --nvg-glow:#62ff7d88;
+  --amber:#ffb21e; --amber-glow:#ffb21e88; --red:#ff3b2f; --red-glow:#ff3b2f88;
+  --screen:#020c05;
+}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none}
+body{
+  display:grid;grid-template-columns:286px 1fr 286px;grid-template-rows:1fr 32px;gap:8px;padding:8px;
+  width:1280px;height:800px;color:var(--legend);
+  font:700 12px/1.1 "B612",sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  background:
+    repeating-linear-gradient(90deg,#ffffff03 0 1px,transparent 1px 3px),
+    linear-gradient(180deg,#191b1c,#101112);
+}
+
+/* ---------- panel plates: bevel + 4 screws ---------- */
+.plate{
+  position:relative;border-radius:4px;padding:16px 12px 12px;
+  background:
+    radial-gradient(circle at 8px 8px,#6a6f72 0 2px,#1a1c1d 2.5px 3.5px,transparent 4px),
+    radial-gradient(circle at calc(100% - 8px) 8px,#6a6f72 0 2px,#1a1c1d 2.5px 3.5px,transparent 4px),
+    radial-gradient(circle at 8px calc(100% - 8px),#6a6f72 0 2px,#1a1c1d 2.5px 3.5px,transparent 4px),
+    radial-gradient(circle at calc(100% - 8px) calc(100% - 8px),#6a6f72 0 2px,#1a1c1d 2.5px 3.5px,transparent 4px),
+    linear-gradient(180deg,var(--plate-hi),var(--plate) 18%,var(--plate) 82%,var(--plate-lo));
+  box-shadow:inset 1px 1px 0 #ffffff1a,inset -1px -1px 0 #00000080,0 2px 4px #000c;
+}
+/* silkscreen group frame with a title notch, like painted panel legends */
+.grp{position:relative;border:1px solid #c9c6bc66;border-radius:2px;padding:12px 7px 7px;margin-top:4px}
+.grp+.grp{margin-top:12px}
+.grp>h2{position:absolute;top:-7px;left:50%;transform:translateX(-50%);margin:0;padding:0 7px;
+  background:var(--plate);color:var(--silk);font-size:11px;letter-spacing:.22em;white-space:nowrap}
+.grp>h2 small{color:var(--legend-dim);font-size:9px;letter-spacing:.1em;margin-left:6px}
+section.col{display:flex;flex-direction:column;gap:8px;min-height:0}
+section.col>.plate{flex:1 1 auto;display:flex;flex-direction:column}
+.plate>.grp{flex:1;display:flex;flex-direction:column}
+.grp>.row,.grp>.dist{flex:1;grid-auto-rows:1fr}
+.grp>.row[style]{flex:.6}
+.row{display:grid;gap:6px}
+.r2{grid-template-columns:repeat(2,1fr)}.r3{grid-template-columns:repeat(3,1fr)}.r4{grid-template-columns:repeat(4,1fr)}
+
+/* ---------- lighted push-buttons (Korry style) ---------- */
+button{
+  font:inherit;letter-spacing:.06em;text-transform:uppercase;color:#c8c9c4;cursor:pointer;position:relative;
+  min-height:48px;padding:5px 3px 0;border-radius:3px;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;
+  background:linear-gradient(180deg,#1b1e20,#0e1011);
+  border:1px solid #050606;
+  box-shadow:0 0 0 2px #3b4043,0 0 0 3px #111,inset 0 1px 0 #ffffff14,inset 0 -6px 10px #0007;
+  transition:color .15s,text-shadow .15s,box-shadow .15s,background .15s;
+}
+button:active{transform:translateY(1px)}
+/* lamp window at the bottom of each switch; carries the key bind */
+button .k{
+  align-self:stretch;margin:0 2px 2px;padding:2px 0 1px;border-radius:1px;
+  font:400 9px/1 "B612 Mono",monospace;letter-spacing:0;text-transform:none;
+  color:#6f8a73;background:#070908;border-top:1px solid #000;box-shadow:inset 0 1px 2px #000;
+}
+button.big{min-height:56px;font-size:15px}
+/* selected = lamp lit */
+button.sel{color:var(--nvg);text-shadow:0 0 6px var(--nvg-glow)}
+button.sel .k{color:#062b0e;background:var(--nvg);box-shadow:0 0 8px var(--nvg-glow)}
+/* press flash = whole legend lights */
+button.flash{color:#eaffef;text-shadow:0 0 8px var(--nvg),0 0 2px #fff;
+  background:linear-gradient(180deg,#183a22,#0c1d11)}
+button.flash .k{color:#062b0e;background:var(--nvg)}
+button.amber{color:#e8d3a6} button.amber.flash,button.amber.sel{color:#fff3d6;text-shadow:0 0 8px var(--amber);background:linear-gradient(180deg,#3d2c0b,#1d1505)}
+button.amber.flash .k,button.amber.sel .k{background:var(--amber);color:#2b1c00;box-shadow:0 0 8px var(--amber-glow)}
+
+/* guarded switches: hazard-striped collar, hold to lift guard */
+button.hold{color:#ffd9d6;box-shadow:0 0 0 3px transparent,0 0 0 4px #111,inset 0 1px 0 #ffffff14;
+  border:3px solid transparent;
+  background:linear-gradient(180deg,#3a0d0b,#1c0605) padding-box,
+             repeating-linear-gradient(45deg,#f2c200 0 6px,#111 6px 12px) border-box}
+button.hold .k::before{content:"HOLD · "}
+button.hold::after{content:"";position:absolute;inset:0;background:var(--red);opacity:0;mix-blend-mode:screen;border-radius:1px}
+button.hold.arming::after{opacity:.55;transition:opacity var(--hold,900ms) linear}
+button.hold.flash{color:#fff;text-shadow:0 0 8px var(--red)}
+button[data-mode="hold"]:not(.hold) .k::after{content:" ▸HLD"}
+
+/* ---------- power distribution: LED bar gauges ---------- */
+.dist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dist .c{display:flex;flex-direction:column;gap:6px}
+.dist .c>button{flex:none}
+.dist .lab{text-align:center;font-size:12px;color:var(--silk);letter-spacing:.25em}
+.dist .bar{flex:1;min-height:96px;padding:4px;border-radius:2px;background:var(--screen);
+  box-shadow:inset 0 0 0 1px #000,inset 0 2px 6px #000,0 0 0 2px #3b4043;
+  display:flex;flex-direction:column-reverse;gap:3px}
+.dist .bar i{display:block;flex:1;border-radius:1px;background:#0c1f12}
+.dist .bar i.on{background:var(--nvg);box-shadow:0 0 5px var(--nvg-glow)}
+.dist .bar i.on.hi{background:var(--amber);box-shadow:0 0 5px var(--amber-glow)}
+.dist button{min-height:42px;font-size:20px;padding-top:2px}
+.dist button.max{font-size:11px;min-height:38px}
+.note{font:400 9px/1.25 "B612",sans-serif;color:var(--legend-dim);letter-spacing:.04em;text-transform:none;margin-top:7px}
+
+/* ---------- MFDs ---------- */
+.views{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
+.mfd{padding:10px 12px 12px}
+.mfd .cap{display:flex;justify-content:space-between;color:var(--silk);font-size:10px;letter-spacing:.25em;margin:-6px 6px 5px}
+.screen{position:relative;border-radius:6px;background:radial-gradient(ellipse at 50% 45%,#06200d,var(--screen) 75%);
+  box-shadow:inset 0 0 0 2px #000,inset 0 0 24px #000,0 0 0 4px #1a1c1d,0 0 0 5px #4a4f52;overflow:hidden}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:6px;
+  background:repeating-linear-gradient(180deg,#00000038 0 1px,transparent 1px 3px),
+             radial-gradient(ellipse at 30% 0%,#ffffff0c,transparent 50%)}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:"B612 Mono",monospace}
+.wire{fill:none;stroke:var(--nvg);stroke-width:1.4;stroke-linejoin:round;filter:drop-shadow(0 0 2.5px var(--nvg-glow))}
+.wire.fill{fill:#62ff7d0a}
+.wire.thin{stroke-width:.7;opacity:.5}
+.leader{stroke:var(--nvg-dim);stroke-width:1;fill:none}
+.dot{fill:var(--nvg)}
+.grid{stroke:#62ff7d12;stroke-width:1}
+.tick{stroke:#62ff7d55;stroke-width:1}
+.arc{fill:none;stroke-linecap:butt;cursor:pointer}
+.arc-bg{stroke:#0b2a14}
+.arc-edge{stroke:var(--nvg-dim);fill:none;pointer-events:none}
+.arc-hit{stroke:transparent;pointer-events:stroke}
+.arc-lab{fill:var(--nvg);font-size:13px;letter-spacing:.25em;text-anchor:middle;dominant-baseline:middle;pointer-events:none;font-weight:700}
+.arc-cnt{fill:var(--amber);font-size:10px;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.shield.flash .arc-bg{stroke:#1d6b33}
+.chip{cursor:pointer}
+.chip rect{fill:#020c05;stroke:var(--nvg);stroke-width:1}
+.chip text{fill:var(--nvg);font-size:12px;text-anchor:middle;dominant-baseline:middle;pointer-events:none;letter-spacing:.05em;font-weight:700}
+.chip text.k{fill:#3fa957;font-size:9px;font-weight:400;letter-spacing:0}
+.chip.flash rect{fill:var(--nvg)} .chip.flash text{fill:#021a08}
+.vtitle{fill:#3fa957;font-size:10px;letter-spacing:.2em}
+
+/* ---------- DED-style readout strip ---------- */
+footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 10px}
+footer .plate{display:contents}
+footer .tag{color:var(--silk);font-size:10px;letter-spacing:.25em}
+footer #log{flex:1;height:24px;padding:0 10px;display:flex;align-items:center;border-radius:2px;
+  font:700 13px/1 "B612 Mono",monospace;letter-spacing:.06em;color:var(--nvg);text-shadow:0 0 6px var(--nvg-glow);
+  background:var(--screen);box-shadow:inset 0 0 0 1px #000,inset 0 2px 5px #000,0 0 0 2px #3b4043;
+  white-space:nowrap;overflow:hidden}
+footer #log.err{color:var(--red);text-shadow:0 0 6px var(--red-glow)}
+footer button{min-height:24px;padding:0 12px;font-size:10px;flex-direction:row}
+/* live ship state (telemetry.js): sel = on, tm-warn = door open */
+.chip.sel rect{fill:#1d7a34;stroke:var(--nvg);stroke-width:2} .chip.sel text{fill:#eaffef} .chip.sel text.k{fill:#b6f5c4}
+.chip.tm-warn rect{fill:#3a2a05;stroke:var(--amber);stroke-width:2} .chip.tm-warn text{fill:var(--amber)}
+button.tm-warn{color:var(--amber);text-shadow:0 0 6px var(--amber-glow)}
+</style>
+</head>
+<body>
+
+<!-- ================= LEFT: POWER (switches: ui/cockpit.js) ================= -->
+<section class="col">
+  <div class="plate">
+    <div class="grp"><h2>Power</h2>
+      <div class="row" style="flex:none"><button class="big amber" data-a="flight_ready">Flt Ready</button></div>
+      <div data-cp="power"></div>
+    </div>
+  </div>
+  <div class="plate" style="flex:none">
+    <div class="grp"><h2>Fuel</h2>
+      <div data-cp="fuel"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CENTER: MFDs ================= -->
+<section class="views">
+  <div class="plate mfd"><div class="cap"><span>MFD 1 · TAC / SHLD</span><span>PLAN</span></div>
+    <div class="screen"><svg id="top" viewBox="0 0 640 410"></svg></div></div>
+  <div class="plate mfd"><div class="cap"><span>MFD 2 · SYS</span><span>PROFILE</span></div>
+    <div class="screen"><svg id="side" viewBox="0 0 640 316"></svg></div></div>
+</section>
+
+<!-- ================= RIGHT: ANNUNCIATORS (ui/cockpit.js) ================= -->
+<section class="col">
+  <div class="plate">
+    <div class="grp"><h2>Annunciators</h2>
+      <div data-cp="annun"></div>
+    </div>
+  </div>
+  <div class="plate" style="flex:none">
+    <div class="grp"><h2>Land · Dock</h2>
+      <div class="row r2" style="flex:none">
+        <button data-a="atc">Req Land</button>
+        <button data-a="dock_req">Req Dock</button>
+      </div>
+      <div class="row r3" style="flex:none;margin-top:6px">
+        <button class="amber" data-a="autoland">Auto Land</button>
+        <button class="amber" data-a="dock_go">Auto Dock</button>
+        <button data-a="dock_view">Dock Cam</button>
+      </div>
+    </div>
+  </div>
+  <div class="plate" style="flex:none">
+    <div class="grp"><h2>Emer</h2>
+      <div class="row r2" style="flex:none">
+        <button class="hold" data-a="exit_seat">Exit</button>
+        <button class="hold" data-a="eject">Eject</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="tag">DED</span>
+  <span id="log">SYS RDY</span>
+  <button id="sticks" title="Console: pp_resortdevices joystick 1 2 (swap left/right stick numbering)">Stk Swap</button>
+  <button id="theme">Style</button>
+  <button id="hide">Pnl Off</button>
+</footer>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+let ACTIONS = {};
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const pretty = k => k.split("+").map(p => ({lalt:"LAlt",ralt:"RAlt",lshift:"LShift",rshift:"RShift",lctrl:"LCtrl",rctrl:"RCtrl"}[p]
+  || (p.startsWith("np_") ? "Num" + ({add: "+", subtract: "−", multiply: "*"}[p.slice(3)] || p.slice(3)) : ({pgup: "PgUp", pgdn: "PgDn", home: "Home", end: "End"}[p] || p.toUpperCase())))).join("+");
+
+/* ---------- geometry helpers ---------- */
+function arcPath(cx, cy, rx, ry, a0, a1) {
+  const r = d => d * Math.PI / 180;
+  const p = a => [cx + rx * Math.cos(r(a)), cy + ry * Math.sin(r(a))];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  return `M${x0.toFixed(1)},${y0.toFixed(1)} A${rx},${ry} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;
+}
+const shieldCount = {};
+function shieldArc(svg, id, cx, cy, rx, ry, a0, a1, label, lx, ly, rot = 0, sw = 44) {
+  const g = el("g", {"data-a": id, class: "shield"}, svg);
+  el("path", {d: arcPath(cx, cy, rx, ry, a0, a1), class: "arc arc-bg", "stroke-width": sw}, g);
+  el("path", {d: arcPath(cx, cy, rx, ry, a0, a1), class: "arc arc-lvl", "stroke-width": sw, stroke: "#62ff7d", opacity: 0}, g);
+  el("path", {d: arcPath(cx, cy, rx + sw / 2, ry + sw / 2, a0, a1), class: "arc-edge"}, g);
+  el("path", {d: arcPath(cx, cy, rx - sw / 2, ry - sw / 2, a0, a1), class: "arc-edge"}, g);
+  el("path", {d: arcPath(cx, cy, rx, ry, a0, a1), class: "arc arc-hit", "stroke-width": sw + 10}, g);
+  const t = el("text", {x: lx, y: ly, class: "arc-lab", transform: `rotate(${rot} ${lx} ${ly})`}, g); t.textContent = label;
+  const c = el("text", {x: lx, y: ly + 14, class: "arc-cnt", transform: `rotate(${rot} ${lx} ${ly})`}, g);
+  shieldCount[id] = {n: 0, g, c};
+}
+function chip(svg, id, x, y, w, label, toX, toY) {
+  if (toX !== undefined) {
+    const ex = x + (toX > x + w ? w : (toX < x ? 0 : w / 2)), ey = y + 19;
+    const mx = ex + (toX > ex ? 12 : -12);
+    el("path", {d: `M${ex},${ey} L${mx},${ey} L${toX},${toY}`, class: "leader"}, svg);
+    el("circle", {cx: toX, cy: toY, r: 2.5, class: "dot"}, svg);
+  }
+  const g = el("g", {"data-a": id, class: "chip"}, svg);
+  el("rect", {x, y, width: w, height: 38}, g);
+  el("text", {x: x + w / 2, y: y + 14}, g).textContent = label;
+  el("text", {x: x + w / 2, y: y + 29, class: "k"}, g);
+  return g;
+}
+function backdrop(svg, w, h, cx, cy) {
+  for (let x = 0; x <= w; x += 40) el("line", {x1: x, y1: 0, x2: x, y2: h, class: "grid"}, svg);
+  for (let y = 0; y <= h; y += 40) el("line", {x1: 0, y1: y, x2: w, y2: y, class: "grid"}, svg);
+  // corner brackets
+  const b = 14, m = 6;
+  [[m, m, 1, 1], [w - m, m, -1, 1], [m, h - m, 1, -1], [w - m, h - m, -1, -1]].forEach(([x, y, sx, sy]) =>
+    el("path", {d: `M${x},${y + sy * b} L${x},${y} L${x + sx * b},${y}`, class: "tick", "stroke-width": 1.5, fill: "none"}, svg));
+}
+
+/* ---------- MFD 1: plan view (nose up) ---------- */
+function drawTop() {
+  const s = $("#top"), cx = 320, cy = 205;
+  backdrop(s, 640, 410);
+  // heading ticks around the shield ring
+  for (let a = 0; a < 360; a += 10) {
+    const r = Math.PI * (a - 90) / 180, r0 = a % 30 ? 200 : 196;
+    el("line", {x1: cx + r0 * Math.cos(r), y1: cy + r0 * Math.sin(r), x2: cx + 204 * Math.cos(r), y2: cy + 204 * Math.sin(r), class: "tick"}, s);
+  }
+  shieldArc(s, "shield_front", cx, cy, 170, 170, -133, -47, "FWD", cx, cy - 170);
+  shieldArc(s, "shield_right", cx, cy, 170, 170, -43, 43, "STBD", cx + 170, cy, 90);
+  shieldArc(s, "shield_back", cx, cy, 170, 170, 47, 133, "AFT", cx, cy + 170);
+  shieldArc(s, "shield_left", cx, cy, 170, 170, 137, 223, "PORT", cx - 170, cy, -90);
+
+  const g = el("g", {transform: "translate(0,-14)"}, s);   // ship art drawn for cy=222
+  const W = (d, c = "wire fill") => el("path", {d, class: c}, g);
+  W("M320,92 L334,124 L342,170 L346,240 L348,300 L338,338 L302,338 L292,300 L294,240 L298,170 L306,124 Z");
+  W("M346,214 L448,276 L452,300 L348,292 Z");
+  W("M294,214 L192,276 L188,300 L292,292 Z");
+  W("M341,150 L372,168 L372,178 L343,174 Z");
+  W("M299,150 L268,168 L268,178 L297,174 Z");
+  W("M352,250 L374,250 L378,342 L350,342 Z");
+  W("M288,250 L266,250 L262,342 L290,342 Z");
+  el("ellipse", {cx: 320, cy: 152, rx: 10, ry: 24, class: "wire"}, g);
+  W("M320,92 L320,338 M298,200 L342,200 M294,260 L346,260 M346,232 L430,280 M294,232 L210,280 M352,300 L378,300 M288,300 L262,300", "wire thin");
+  W("M352,342 L356,352 M364,342 L364,354 M376,342 L372,352 M288,342 L284,352 M276,342 L276,354 M264,342 L268,352", "wire thin");
+  el("circle", {cx: 450, cy: 288, r: 2.5, fill: "#62ff7d"}, g);
+  el("circle", {cx: 190, cy: 288, r: 2.5, fill: "#ff3b2f"}, g);
+
+  const y = v => v - 14;
+  chip(s, "lights", 10, 26, 98, "HDLT", 318, y(96));
+  chip(s, "running", 10, 72, 98, "RUN LT", 190, y(288));
+  chip(s, "cabin", 10, 118, 98, "CAB LT", 312, y(152));
+  chip(s, "nightvision", 10, 164, 98, "LT AMP", 320, y(132));
+  chip(s, "vtol", 532, 26, 98, "VTOL", 366, y(300));
+  chip(s, "transform", 532, 72, 98, "XFORM", 446, y(282));
+  chip(s, "doors", 532, 118, 98, "DOORS", 330, y(180));
+  chip(s, "doorlocks", 532, 164, 98, "DR LOCK", 336, y(196));
+  chip(s, "shield_reset", 10, 362, 98, "SHLD RST");
+  el("text", {x: 630, y: 398, class: "vtitle", "text-anchor": "end"}, s).textContent = "SHLD FACE";
+}
+
+/* ---------- MFD 2: profile view (nose right) ---------- */
+function drawSide() {
+  const s = $("#side"), cx = 320, cy = 158;
+  backdrop(s, 640, 316);
+  shieldArc(s, "shield_top", cx, cy, 206, 118, 186, 354, "DORSAL", cx, cy - 118, 0, 36);
+  shieldArc(s, "shield_bottom", cx, cy, 206, 118, 6, 174, "VENTRAL", cx, cy + 118, 0, 36);
+
+  const g = el("g", {transform: "translate(0,18)"}, s);
+  const W = (d, c = "wire fill") => el("path", {d, class: c}, g);
+  W("M470,142 L440,128 L400,120 L372,112 L346,112 L330,122 L230,124 L196,96 L182,96 L186,126 L160,130 L160,156 L200,160 L300,164 L420,158 Z");
+  W("M372,112 L404,121 L380,124 L352,124 Z", "wire");
+  W("M160,132 L150,136 L150,152 L160,156", "wire");
+  W("M200,160 L300,164 M230,124 L230,162 M330,122 L330,163 M420,158 L420,130 M186,126 L330,122", "wire thin");
+  W("M260,124 L262,116 L300,116 L302,123", "wire");
+  W("M236,162 L230,190 M224,192 L240,192 M300,164 L300,190 M292,192 L308,192 M404,159 L410,190 M402,192 L418,192", "wire");
+  el("circle", {cx: 466, cy: 140, r: 2.5, fill: "#e9ffd9"}, g);
+  // horizon / waterline
+  el("line", {x1: 130, y1: 171, x2: 510, y2: 171, class: "tick", "stroke-dasharray": "2 6"}, s);
+
+  chip(s, "ports", 10, 22, 98, "PORT LK", 280, 134);
+  chip(s, "dock_mode", 532, 22, 98, "DOCK MD", 302, 136);
+  chip(s, "gear", 10, 252, 98, "GEAR", 232, 210);
+  chip(s, "autoland", 532, 252, 98, "AUTO LND", 410, 210);
+}
+
+/* ---------- power estimate ---------- */
+const PIPS = 8, pip = {wep: 3, eng: 3, shd: 3};
+function drawBars() {
+  for (const k in pip) {
+    const b = $("#bar-" + k); if (!b) continue; b.innerHTML = "";
+    for (let i = 0; i < PIPS; i++) {
+      const n = document.createElement("i");
+      if (i < pip[k]) n.className = i >= 6 ? "on hi" : "on";
+      b.appendChild(n);
+    }
+  }
+}
+function applyPip(spec) {
+  if (spec === "reset") { pip.wep = pip.eng = pip.shd = 3; return drawBars(); }
+  const [k, v] = spec.split(":");
+  pip[k] = v === "max" ? PIPS : Math.max(0, Math.min(PIPS, pip[k] + Number(v)));
+  drawBars();
+}
+
+/* ---------- press handling ---------- */
+function log(msg, err) { const l = $("#log"); l.textContent = msg; l.classList.toggle("err", !!err); }
+async function fire(id, node) {
+  node.classList.add("flash"); setTimeout(() => node.classList.remove("flash"), 280);
+  const a = ACTIONS[id] || {};
+  try {
+    const r = await fetch("/api/press/" + id, {method: "POST"});
+    if (!r.ok) throw new Error(await r.text());
+    const how = a.mode === "hold" ? " HLD" : a.mode === "double" ? " x2" : "";
+    log(`${(a.label || id).toUpperCase().padEnd(16, " ")} ▸ ${pretty(a.keys || "?")}${how}`);
+  } catch (e) { log("FAULT  " + id + "  " + e.message, true); return; }
+
+  if (node.dataset.group) document.querySelectorAll(`[data-group="${node.dataset.group}"]`).forEach(b => b.classList.toggle("sel", b === node));
+  if (node.dataset.pip) applyPip(node.dataset.pip);
+  if (id === "shield_reset") for (const k in shieldCount) setShield(k, 0);
+  else if (shieldCount[id]) setShield(id, shieldCount[id].n + 1);
+}
+function setShield(id, n) {
+  const s = shieldCount[id]; s.n = Math.min(n, 4);
+  s.g.querySelector(".arc-lvl").setAttribute("opacity", s.n ? 0.12 + s.n * 0.13 : 0);
+  s.c.textContent = s.n ? "▲".repeat(s.n) : "";
+}
+
+function bind() {
+  document.querySelectorAll("[data-a]").forEach(node => {
+    const id = node.dataset.a, a = ACTIONS[id];
+    if (!a) { node.style.opacity = .3; return; }
+    if (node.tagName === "BUTTON") {
+      node.dataset.mode = a.mode;
+      const k = document.createElement("span"); k.className = "k"; k.textContent = pretty(a.keys); node.appendChild(k);
+    } else {
+      const k = node.querySelector("text.k"); if (k) k.textContent = pretty(a.keys) + (a.mode === "hold" ? " HLD" : "");
+    }
+    if (node.classList.contains("hold")) {          // guarded: hold to lift guard
+      let t;
+      const cancel = () => { clearTimeout(t); node.classList.remove("arming"); };
+      node.addEventListener("pointerdown", ev => { ev.preventDefault(); node.classList.add("arming");
+        t = setTimeout(() => { node.classList.remove("arming"); fire(id, node); }, 900); });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(e => node.addEventListener(e, cancel));
+    } else {
+      node.addEventListener("pointerdown", ev => { ev.preventDefault(); fire(id, node); });
+    }
+  });
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  $("#hide").addEventListener("pointerdown", () => fetch("/api/hide", {method: "POST"}));
+}
+
+drawTop(); drawSide(); drawBars();
+fetch("/api/actions").then(r => r.json()).then(a => { ACTIONS = a; bind(); })
+  .catch(e => log("BACKEND UNREACHABLE  " + e.message, true));
+</script>
+<script src="/cockpit.js"></script>
+<script src="/mfd.js"></script>
+<script src="/telemetry.js"></script>
+<script src="/theme.js"></script>
+</body>
+</html>

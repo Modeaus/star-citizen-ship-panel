@@ -1,0 +1,92 @@
+/* Banu (key "banu"): Organic and warm: copper and amber, large rounded shapes, Saira.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="banu".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=banu] {
+  --acc: #f0a35e;
+  --hi: #fff0de;
+  --warn: #ffd36a;
+  --void: #0a0603;
+  --tint: #1e130a;
+  --glow: #4f2c10;
+  --font-h: "Saira",sans-serif;
+  --font-b: "Saira",sans-serif;
+  --wt-b: 600;
+  --ls: .06em;
+  --font-btn: "Saira",sans-serif;
+  --wt-btn: 700;
+  --cut: inset(0 round 40% 10% / 30% 20%);
+  --cut-plate: inset(0 round 30px);
+  --plate-accent: transparent;
+  --pattern: radial-gradient(circle at 30% 20%,#f0a35e0c,transparent 40%),radial-gradient(circle at 70% 80%,#c0602a10,transparent 45%);
+  --bz1: #3a2a1c;
+  --bz2: #261a10;
+  --bz3: #1a120b;
+  --osb1: #e2c19a;
+  --osb2: #a77d52;
+  --bzring: #5a4026;
+  --bztext: #e6c49a;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#22140a,#020406 78%);
+  --mfd-font: "Saira";
+}
+
+body[data-maker=banu] .grp>h2::before {
+  width:10px;
+  height:10px;
+  border-radius:50%;
+}
+
+body[data-maker=banu] .ann {
+  position:relative;
+  border-radius:20px;
+  padding-left:18px;
+  background:linear-gradient(180deg,#2a1c10,#1c120a);
+  box-shadow:inset 0 0 0 1px #6a4a2a66;
+  color:#8a6a4a;
+  text-shadow:none;
+}
+
+body[data-maker=banu] .ann::before {
+  content:"";
+  position:absolute;
+  left:7px;
+  top:50%;
+  width:13px;
+  height:13px;
+  margin-top:-6.5px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#6a5038,#2a1c10);
+  box-shadow:inset 0 0 0 1px #000,0 1px 1px #ffffff10;
+}
+
+body[data-maker=banu] .ann:is(.g,.a,.r,.c) {
+  color:#ffe9cf;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--L) 24%,#1c120a),#1c120a);
+}
+
+body[data-maker=banu] .ann:is(.g,.a,.r,.c)::before {
+  background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--L) 80%,#ffd9a0) 40%,color-mix(in srgb,var(--L) 60%,black));
+  box-shadow:0 0 10px var(--L);
+}
+
+body[data-maker=banu] .tsw .pos,
+body[data-maker=banu] .tsw .lamp {
+  display:none;
+}
+
+body[data-maker=banu] .tsw .lever {
+  display:none;
+}
+
+body[data-maker=banu] .tsw .nut {
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#5a4028,#1c120a 70%);
+  box-shadow:0 0 0 3px #3a2a1c,0 0 0 4px #000,inset 0 -4px 8px #0008;
+}
+
+body[data-maker=banu] .tsw.up .nut {
+  background:radial-gradient(circle at 35% 30%,#fff6e0,#ffc46a 30%,#e07a2a 60%,#5a2a0a);
+  box-shadow:0 0 0 3px #6a4a2a,0 0 0 4px #000,0 0 18px #f0a35e99;
+}

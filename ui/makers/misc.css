@@ -1,0 +1,125 @@
+/* MISC (key "misc"): Industrial teal, rounded corners, Exo 2.
+   Loaded by ui/makers.js, active while <html> and <body> have data-maker="misc".
+   Variables: see the :root block in ui/themes/maker.html for what each one does. */
+
+:root[data-maker=misc] {
+  --acc: #4fe3c4;
+  --hi: #dcfff7;
+  --warn: #ffb547;
+  --void: #030807;
+  --tint: #0a1a18;
+  --glow: #0e3a33;
+  --font-h: "Exo 2",sans-serif;
+  --font-b: "Exo 2",sans-serif;
+  --wt-b: 600;
+  --ls: .1em;
+  --font-btn: "Exo 2",sans-serif;
+  --wt-btn: 700;
+  --cut: inset(0 round 10px);
+  --cut-plate: inset(0 round 14px 4px);
+  --bz1: #27302e;
+  --bz2: #171d1c;
+  --bz3: #111615;
+  --osb1: #cfd9d6;
+  --osb2: #93a19d;
+  --bzring: #34413e;
+  --mfd-glass: radial-gradient(ellipse at 50% 40%,#08201c,#020406 78%);
+  --mfd-font: "B612 Mono";
+}
+
+body[data-maker=misc] .grp>h2::before {
+  width:14px;
+  height:5px;
+  border-radius:3px;
+}
+
+body[data-maker=misc] .ann {
+  position:relative;
+  border-radius:8px;
+  padding-left:14px;
+  background:#0b1715;
+  box-shadow:inset 0 0 0 1px #4fe3c433;
+  color:#5f8a82;
+  text-shadow:none;
+}
+
+body[data-maker=misc] .ann::before {
+  content:"";
+  position:absolute;
+  left:7px;
+  top:50%;
+  width:8px;
+  height:8px;
+  margin-top:-4px;
+  border-radius:50%;
+  background:#16302b;
+  box-shadow:inset 0 1px 1px #000;
+}
+
+body[data-maker=misc] .ann:is(.g,.a,.r,.c) {
+  color:#e9fffb;
+  background:color-mix(in srgb,var(--L) 14%,#0b1715);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--L) 60%,transparent);
+}
+
+body[data-maker=misc] .ann:is(.g,.a,.r,.c)::before {
+  background:radial-gradient(circle at 35% 35%,#fff,var(--L) 60%);
+  box-shadow:0 0 8px var(--L);
+}
+
+body[data-maker=misc] .tsw .pos,
+body[data-maker=misc] .tsw .lamp {
+  display:none;
+}
+
+body[data-maker=misc] .tsw .nut {
+  overflow:visible;
+  width:48px;
+  height:48px;
+  margin:12px 0 4px;
+  border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#3a4a46,#16201e 70%);
+  box-shadow:0 0 0 3px #0a0f0e,0 0 0 4px #4fe3c444,0 2px 4px #000;
+}
+
+body[data-maker=misc] .tsw .nut::before,
+body[data-maker=misc] .tsw .nut::after {
+  position:absolute;
+  top:-15px;
+  font:700 9px/1 "Exo 2",sans-serif;
+  color:#5f8a82;
+}
+
+body[data-maker=misc] .tsw .nut::before {
+  content:"OFF";
+  left:-12px;
+}
+
+body[data-maker=misc] .tsw .nut::after {
+  content:"ON";
+  right:-10px;
+}
+
+body[data-maker=misc] .tsw.up .nut::after {
+  color:var(--acc);
+  text-shadow:0 0 5px var(--acc);
+}
+
+body[data-maker=misc] .tsw .lever {
+  left:50%;
+  bottom:50%;
+  width:4px;
+  height:20px;
+  margin-left:-2px;
+  border-radius:2px;
+  background:#9fb3ae;
+  box-shadow:none;
+  transform-origin:50% 100%;
+  transform:rotate(-50deg);
+}
+
+body[data-maker=misc] .tsw.up .lever {
+  transform:rotate(50deg);
+  background:var(--acc);
+  box-shadow:0 0 6px var(--acc);
+}

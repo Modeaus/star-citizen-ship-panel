@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>SC Ship Panel</title>
+<style>
+:root{
+  --bg:#060b12; --panel:#0b1622; --line:#1d3a52; --cyan:#4fd8ff; --cyan-d:#2a7fa3;
+  --amber:#ffb340; --red:#ff4d5e; --green:#4dff9a; --txt:#cfe9f7; --dim:#6b8ca3;
+}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+  font:600 13px/1.1 "Rajdhani","Exo 2","Oxanium","DejaVu Sans Condensed",sans-serif;
+  letter-spacing:.06em;text-transform:uppercase;overflow:hidden;touch-action:none}
+body{display:grid;grid-template-columns:286px 1fr 286px;grid-template-rows:1fr 30px;gap:8px;padding:8px;
+  width:1280px;height:800px;
+  background:radial-gradient(ellipse at 50% 40%,#0c1b2b 0%,var(--bg) 70%)}
+section.col{display:flex;flex-direction:column;gap:6px;min-height:0}
+.box{background:linear-gradient(180deg,#0d1a28,#09131d);border:1px solid var(--line);border-radius:6px;padding:7px;position:relative}
+.box>h2{margin:0 0 6px;font-size:11px;color:var(--dim);letter-spacing:.18em;display:flex;justify-content:space-between}
+.box>h2 small{color:#3f5f77;font-size:10px}
+.row{display:grid;gap:6px}
+.r2{grid-template-columns:repeat(2,1fr)} .r3{grid-template-columns:repeat(3,1fr)} .r4{grid-template-columns:repeat(4,1fr)}
+
+button{font:inherit;color:var(--txt);background:linear-gradient(180deg,#132638,#0d1b29);
+  border:1px solid #23506e;border-radius:5px;min-height:46px;padding:4px 4px 3px;position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;
+  transition:background .25s, box-shadow .25s, border-color .25s}
+button .k{font-size:9px;color:#4e7690;letter-spacing:.04em;font-weight:500;text-transform:none}
+button.big{min-height:54px;font-size:15px}
+button.flash,.chip.flash rect{background:#1e5d82;border-color:var(--cyan);box-shadow:0 0 14px #4fd8ff88 inset,0 0 10px #4fd8ff55}
+button.sel{border-color:var(--cyan);background:linear-gradient(180deg,#14425e,#0e2c40);box-shadow:0 0 10px #4fd8ff44 inset;color:#fff}
+button.amber{border-color:#6e5223;color:#ffd79a} button.amber.sel{border-color:var(--amber);background:linear-gradient(180deg,#4a3410,#2c1f0a)}
+button.red{border-color:#6e2330;color:#ffb3bb}
+button.hold::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--red);border-radius:0 0 5px 5px}
+button.hold.arming::after{width:100%;transition:width var(--hold,900ms) linear}
+button.hold .k::before{content:"HOLD · "}
+button[data-mode="hold"] .k::after{content:" (held)"}
+
+/* power distribution */
+.dist{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.dist .c{display:flex;flex-direction:column;gap:5px;align-items:stretch}
+.dist .lab{text-align:center;font-size:12px;padding:3px 0;border-radius:4px}
+.dist .bar{height:92px;border:1px solid var(--line);border-radius:4px;display:flex;flex-direction:column-reverse;gap:3px;padding:4px}
+.dist .bar i{display:block;height:9px;border-radius:2px;background:#16324a}
+.dist .wep .lab{color:#ff8f6b}.dist .eng .lab{color:#ffd36b}.dist .shd .lab{color:#6bd0ff}
+.dist .wep .bar i.on{background:#ff7a52}.dist .eng .bar i.on{background:#ffc64d}.dist .shd .bar i.on{background:#4fc8ff}
+.dist button{min-height:40px;font-size:18px}
+.dist button.max{font-size:11px;min-height:34px}
+.note{font-size:9px;color:#3f5f77;letter-spacing:.08em;text-transform:none;margin-top:5px}
+
+/* ship views */
+.views{display:flex;flex-direction:column;gap:6px;min-height:0;flex:1}
+.view{flex:none;padding:4px}
+svg{display:block;width:100%;height:auto}
+.wire{fill:none;stroke:var(--cyan);stroke-width:1.4;stroke-linejoin:round;filter:drop-shadow(0 0 3px #4fd8ff88)}
+.wire.fill{fill:#4fd8ff0d}
+.wire.thin{stroke-width:.7;opacity:.55}
+.leader{stroke:#2f6a8c;stroke-width:1;stroke-dasharray:3 3;fill:none}
+.dot{fill:var(--cyan)}
+.arc{fill:none;stroke-linecap:butt;cursor:pointer;transition:stroke .2s,opacity .2s}
+.arc-bg{stroke:#14354d}
+.arc-hit{stroke:transparent;pointer-events:stroke}
+.arc-lab{fill:#8fd9f5;font-size:13px;letter-spacing:.2em;text-anchor:middle;dominant-baseline:middle;pointer-events:none;font-weight:700}
+.arc-cnt{fill:var(--amber);font-size:11px;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.chip{cursor:pointer}
+.chip rect{fill:#0f2233;stroke:#2a6385;stroke-width:1;rx:5}
+.chip text{fill:var(--txt);font-size:12px;text-anchor:middle;dominant-baseline:middle;pointer-events:none;letter-spacing:.06em;font-weight:600}
+.chip text.k{fill:#4e7690;font-size:9px;font-weight:500;letter-spacing:.02em}
+.chip.flash rect{fill:#1e5d82;stroke:var(--cyan)}
+.vtitle{fill:#3f6580;font-size:10px;letter-spacing:.25em}
+
+footer{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#08121b;font-size:11px;color:var(--dim)}
+footer #log{flex:1;color:var(--cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer #log.err{color:var(--red)}
+footer button{min-height:22px;padding:2px 10px;font-size:10px;flex-direction:row}
+/* live ship state (telemetry.js): sel = on, tm-warn = door open */
+.chip.sel rect{fill:#14425e;stroke:var(--cyan);stroke-width:2} .chip.sel text{fill:#fff} .chip.sel text.k{fill:#9fd8f2}
+.chip.tm-warn rect{fill:#4a3410;stroke:var(--amber);stroke-width:2} .chip.tm-warn text{fill:#ffd79a}
+button.tm-warn{border-color:var(--amber);color:#ffd79a}
+</style>
+</head>
+<body>
+
+<!-- ================= LEFT: POWER (switches: ui/cockpit.js) ================= -->
+<section class="col">
+  <div class="box">
+    <h2>Power</h2>
+      <div class="row" style="flex:none"><button class="big amber" data-a="flight_ready">Flight Ready</button></div>
+      <div data-cp="power"></div>
+  </div>
+  <div class="box" style="flex:none">
+    <h2>Fuel</h2>
+      <div data-cp="fuel"></div>
+  </div>
+</section>
+
+<!-- ================= CENTER: SHIP ================= -->
+<section class="views">
+  <div class="box view"><svg id="top" viewBox="0 0 640 440"></svg></div>
+  <div class="box view"><svg id="side" viewBox="0 0 640 286"></svg></div>
+</section>
+
+<!-- ================= RIGHT: ANNUNCIATORS (ui/cockpit.js) ================= -->
+<section class="col">
+  <div class="box">
+    <h2>Annunciators</h2>
+      <div data-cp="annun"></div>
+  </div>
+  <div class="box" style="flex:none">
+    <h2>Landing &amp; Docking</h2>
+      <div class="row r2" style="flex:none">
+        <button data-a="atc">Req. Landing</button>
+        <button data-a="dock_req">Req. Docking</button>
+      </div>
+      <div class="row r3" style="flex:none;margin-top:6px">
+        <button class="amber" data-a="autoland">Auto-Land</button>
+        <button class="amber" data-a="dock_go">Auto-Dock</button>
+        <button data-a="dock_view">Dock Cam</button>
+      </div>
+  </div>
+  <div class="box" style="flex:none">
+    <h2>Emergency</h2>
+      <div class="row r2" style="flex:none">
+        <button class="hold red" data-a="exit_seat">Exit</button>
+        <button class="hold red" data-a="eject">Eject</button>
+      </div>
+  </div>
+</section>
+
+<footer>
+  <span>SC SHIP PANEL</span>
+  <span id="log">ready</span>
+  <button id="sticks" title="Console: pp_resortdevices joystick 1 2 (swap left/right stick numbering)">Swap sticks</button>
+  <button id="theme">Style</button>
+  <button id="hide">Hide panel</button>
+</footer>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+let ACTIONS = {};
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, parent) => {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+};
+const pretty = k => k.split("+").map(p => ({lalt:"LAlt",ralt:"RAlt",lshift:"LShift",rshift:"RShift",lctrl:"LCtrl",rctrl:"RCtrl"}[p]
+  || (p.startsWith("np_") ? "Num" + ({add: "+", subtract: "−", multiply: "*"}[p.slice(3)] || p.slice(3)) : ({pgup: "PgUp", pgdn: "PgDn", home: "Home", end: "End"}[p] || p.toUpperCase())))).join("+");
+
+/* ---------- geometry helpers ---------- */
+function arcPath(cx, cy, rx, ry, a0, a1) {
+  const r = d => d * Math.PI / 180;
+  const p = a => [cx + rx * Math.cos(r(a)), cy + ry * Math.sin(r(a))];
+  const [x0, y0] = p(a0), [x1, y1] = p(a1);
+  return `M${x0.toFixed(1)},${y0.toFixed(1)} A${rx},${ry} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1.toFixed(1)},${y1.toFixed(1)}`;
+}
+const shieldCount = {};
+function shieldArc(svg, id, cx, cy, rx, ry, a0, a1, label, lx, ly, rot = 0, sw = 44) {
+  const g = el("g", {"data-a": id, class: "shield"}, svg);
+  el("path", {d: arcPath(cx, cy, rx, ry, a0, a1), class: "arc arc-bg", "stroke-width": sw}, g);
+  el("path", {d: arcPath(cx, cy, rx, ry, a0, a1), class: "arc arc-lvl", "stroke-width": sw, stroke: "#4fd8ff", opacity: 0}, g);
+  el("path", {d: arcPath(cx, cy, rx, ry, a0, a1), class: "arc arc-hit", "stroke-width": sw + 10}, g);
+  const t = el("text", {x: lx, y: ly, class: "arc-lab", transform: `rotate(${rot} ${lx} ${ly})`}, g); t.textContent = label;
+  const c = el("text", {x: lx, y: ly + 14, class: "arc-cnt", transform: `rotate(${rot} ${lx} ${ly})`}, g);
+  shieldCount[id] = {n: 0, g, c};
+}
+function chip(svg, id, x, y, w, label, toX, toY) {
+  if (toX !== undefined) {
+    const ex = x + (toX > x + w ? w : (toX < x ? 0 : w / 2)), ey = y + 19;
+    el("path", {d: `M${ex},${ey} L${toX},${toY}`, class: "leader"}, svg);
+    el("circle", {cx: toX, cy: toY, r: 2.5, class: "dot"}, svg);
+  }
+  const g = el("g", {"data-a": id, class: "chip"}, svg);
+  el("rect", {x, y, width: w, height: 38}, g);
+  const t = el("text", {x: x + w / 2, y: y + 15}, g); t.textContent = label;
+  const k = el("text", {x: x + w / 2, y: y + 29, class: "k"}, g); k.dataset.key = id;
+  return g;
+}
+
+/* ---------- TOP VIEW (nose up) ---------- */
+function drawTop() {
+  const s = $("#top"), cx = 320, cy = 222;
+  el("text", {x: 8, y: 14, class: "vtitle"}, s).textContent = "TOP VIEW · SHIELD FACES";
+  shieldArc(s, "shield_front", cx, cy, 182, 182, -133, -47, "FRONT", cx, cy - 182);
+  shieldArc(s, "shield_right", cx, cy, 182, 182, -43, 43, "RIGHT", cx + 182, cy, 90);
+  shieldArc(s, "shield_back", cx, cy, 182, 182, 47, 133, "REAR", cx, cy + 182);
+  shieldArc(s, "shield_left", cx, cy, 182, 182, 137, 223, "LEFT", cx - 182, cy, -90);
+
+  // generic fighter, wireframe
+  const W = (d, c = "wire fill") => el("path", {d, class: c}, s);
+  W("M320,92 L334,124 L342,170 L346,240 L348,300 L338,338 L302,338 L292,300 L294,240 L298,170 L306,124 Z");
+  W("M346,214 L448,276 L452,300 L348,292 Z");             // R wing
+  W("M294,214 L192,276 L188,300 L292,292 Z");             // L wing
+  W("M341,150 L372,168 L372,178 L343,174 Z");             // canards
+  W("M299,150 L268,168 L268,178 L297,174 Z");
+  W("M352,250 L374,250 L378,342 L350,342 Z");             // nacelles
+  W("M288,250 L266,250 L262,342 L290,342 Z");
+  el("ellipse", {cx: 320, cy: 152, rx: 10, ry: 24, class: "wire"}, s);   // canopy
+  W("M320,92 L320,338 M298,200 L342,200 M294,260 L346,260 M346,232 L430,280 M294,232 L210,280 M352,300 L378,300 M288,300 L262,300", "wire thin");
+  W("M352,342 L356,352 M364,342 L364,354 M376,342 L372,352 M288,342 L284,352 M276,342 L276,354 M264,342 L268,352", "wire thin");
+  el("circle", {cx: 450, cy: 288, r: 2.5, fill: "#4dff9a"}, s);           // nav lights
+  el("circle", {cx: 190, cy: 288, r: 2.5, fill: "#ff4d5e"}, s);
+
+  // callouts — left column
+  chip(s, "lights", 8, 30, 100, "Headlights", 318, 96);
+  chip(s, "running", 8, 76, 100, "Running Lts", 190, 288);
+  chip(s, "cabin", 8, 122, 100, "Cabin Lts", 312, 152);
+  chip(s, "nightvision", 8, 168, 100, "Light Amp", 320, 132);
+  // right column
+  chip(s, "vtol", 532, 30, 100, "VTOL", 366, 300);
+  chip(s, "transform", 532, 76, 100, "Transform", 446, 282);
+  chip(s, "doors", 532, 122, 100, "Doors", 330, 180);
+  chip(s, "doorlocks", 532, 168, 100, "Door Locks", 336, 196);
+  // bottom corners
+  chip(s, "shield_reset", 8, 392, 100, "Shields Reset");
+}
+
+/* ---------- SIDE VIEW (nose right) ---------- */
+function drawSide() {
+  const s = $("#side"), cx = 320, cy = 140;
+  el("text", {x: 8, y: 14, class: "vtitle"}, s).textContent = "SIDE VIEW";
+  shieldArc(s, "shield_top", cx, cy, 206, 112, 186, 354, "TOP", cx, cy - 112, 0, 36);
+  shieldArc(s, "shield_bottom", cx, cy, 206, 112, 6, 174, "BOTTOM", cx, cy + 112, 0, 36);
+
+  const W = (d, c = "wire fill") => el("path", {d, class: c}, s);
+  W("M470,142 L440,128 L400,120 L372,112 L346,112 L330,122 L230,124 L196,96 L182,96 L186,126 L160,130 L160,156 L200,160 L300,164 L420,158 Z");
+  W("M372,112 L404,121 L380,124 L352,124 Z", "wire");                 // canopy
+  W("M160,132 L150,136 L150,152 L160,156", "wire");                   // engine bell
+  W("M200,160 L300,164 M230,124 L230,162 M330,122 L330,163 M420,158 L420,130 M186,126 L330,122", "wire thin");
+  W("M260,124 L262,116 L300,116 L302,123", "wire");                    // docking collar
+  // landing gear
+  W("M236,162 L230,190 M224,192 L240,192 M300,164 L300,190 M292,192 L308,192 M404,159 L410,190 M402,192 L418,192", "wire");
+  el("circle", {cx: 466, cy: 140, r: 2.5, fill: "#ffe9a8"}, s);          // headlight
+
+  chip(s, "ports", 8, 30, 100, "Port Locks", 280, 116);
+  chip(s, "dock_mode", 532, 30, 100, "Dock Mode", 302, 118);
+  chip(s, "gear", 8, 200, 100, "Landing Gear", 232, 192);
+  chip(s, "autoland", 532, 200, 100, "Auto-Land", 410, 192);
+}
+
+/* ---------- power estimate ---------- */
+const PIPS = 8, pip = {wep: 3, eng: 3, shd: 3};
+function drawBars() {
+  for (const k in pip) {
+    const b = $("#bar-" + k); if (!b) continue; b.innerHTML = "";
+    for (let i = 0; i < PIPS; i++) { const n = document.createElement("i"); if (i < pip[k]) n.className = "on"; b.appendChild(n); }
+  }
+}
+function applyPip(spec) {
+  if (spec === "reset") { pip.wep = pip.eng = pip.shd = 3; return drawBars(); }
+  const [k, v] = spec.split(":");
+  pip[k] = v === "max" ? PIPS : Math.max(0, Math.min(PIPS, pip[k] + Number(v)));
+  drawBars();
+}
+
+/* ---------- press handling ---------- */
+function log(msg, err) { const l = $("#log"); l.textContent = msg; l.classList.toggle("err", !!err); }
+async function fire(id, node) {
+  node.classList.add("flash"); setTimeout(() => node.classList.remove("flash"), 260);
+  const a = ACTIONS[id] || {};
+  try {
+    const r = await fetch("/api/press/" + id, {method: "POST"});
+    if (!r.ok) throw new Error(await r.text());
+    log(`→ ${a.label || id}   [${pretty(a.keys || "?")}${a.mode === "hold" ? " held" : a.mode === "double" ? " ×2" : ""}]`);
+  } catch (e) { log("✗ " + id + ": " + e.message, true); return; }
+
+  if (node.dataset.group) document.querySelectorAll(`[data-group="${node.dataset.group}"]`).forEach(b => b.classList.toggle("sel", b === node));
+  if (node.dataset.pip) applyPip(node.dataset.pip);
+  if (id === "shield_reset") for (const k in shieldCount) setShield(k, 0);
+  else if (shieldCount[id]) setShield(id, shieldCount[id].n + 1);
+}
+function setShield(id, n) {
+  const s = shieldCount[id]; s.n = Math.min(n, 4);
+  s.g.querySelector(".arc-lvl").setAttribute("opacity", s.n ? 0.18 + s.n * 0.16 : 0);
+  s.c.textContent = s.n ? "▲".repeat(s.n) : "";
+}
+
+function bind() {
+  document.querySelectorAll("[data-a]").forEach(node => {
+    const id = node.dataset.a, a = ACTIONS[id];
+    if (!a) { node.style.opacity = .3; return; }
+    if (node.tagName === "BUTTON") {
+      node.dataset.mode = a.mode;
+      const k = document.createElement("span"); k.className = "k"; k.textContent = pretty(a.keys); node.appendChild(k);
+    } else {
+      const k = node.querySelector("text.k"); if (k) k.textContent = pretty(a.keys) + (a.mode === "hold" ? " (held)" : "");
+    }
+    if (node.classList.contains("hold")) {          // hold-to-confirm
+      let t;
+      const cancel = () => { clearTimeout(t); node.classList.remove("arming"); };
+      node.addEventListener("pointerdown", ev => { ev.preventDefault(); node.classList.add("arming");
+        t = setTimeout(() => { node.classList.remove("arming"); fire(id, node); }, 900); });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(e => node.addEventListener(e, cancel));
+    } else {
+      node.addEventListener("pointerdown", ev => { ev.preventDefault(); fire(id, node); });
+    }
+  });
+  document.addEventListener("contextmenu", e => e.preventDefault());
+  $("#hide").addEventListener("pointerdown", () => fetch("/api/hide", {method: "POST"}));
+}
+
+drawTop(); drawSide(); drawBars();
+fetch("/api/actions").then(r => r.json()).then(a => { ACTIONS = a; bind(); })
+  .catch(e => log("backend unreachable: " + e.message, true));
+</script>
+<script src="/cockpit.js"></script>
+<script src="/mfd.js"></script>
+<script src="/telemetry.js"></script>
+<script src="/theme.js"></script>
+</body>
+</html>
